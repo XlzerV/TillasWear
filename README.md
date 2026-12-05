@@ -33,8 +33,8 @@ Ouvrez ensuite :
 ### Identifiants admin par défaut
 
 ```
-Email    : siah@tillaswear.com
-Password : AWN2959
+Email    : admin
+Password : admin
 ```
 
 > Changez `ADMIN_EMAIL` et `ADMIN_PASSWORD` dans `.env` **avant** la première installation,
