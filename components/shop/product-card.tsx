@@ -14,7 +14,7 @@ export function ProductCard({
 }) {
   const locale = useLocale();
   const t = useTranslations("product");
-  const currency = locale === "ar" ? "دج" : "DA";
+  const currency = "DZD";
   const image = product.imagesList[0];
   const secondImage = product.imagesList[1];
   const soldOut = product.stock <= 0;

@@ -143,7 +143,7 @@ export function ShopFilters({
 
       <form onSubmit={handlePrice}>
         <h2 className="text-[10px] font-semibold uppercase tracking-[0.16em]">
-          {t("price")} — {locale === "ar" ? "دج" : "DA"}
+          {t("price")} — {"DZD"}
         </h2>
         <div className="mt-3 flex items-center gap-2">
           <label className="sr-only" htmlFor={`${idPrefix}-min`}>

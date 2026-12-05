@@ -12,7 +12,7 @@ export function CartDrawer({ freeShippingThreshold = 3 }: { freeShippingThreshol
   const t = useTranslations("cart");
   const tn = useTranslations("nav");
   const locale = useLocale();
-  const currency = locale === "ar" ? "دج" : "DA";
+  const currency = "DZD";
   const {
     items,
     count,

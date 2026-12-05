@@ -15,7 +15,7 @@ export function AddToCart({ product }: { product: StoreProduct }) {
   const locale = useLocale();
   const router = useRouter();
   const { addItem } = useCart();
-  const currency = locale === "ar" ? "دج" : "DA";
+  const currency = "DZD";
   const name = productName(product, locale);
 
   const [size, setSize] = useState(product.sizesList.length === 1 ? product.sizesList[0] : "");

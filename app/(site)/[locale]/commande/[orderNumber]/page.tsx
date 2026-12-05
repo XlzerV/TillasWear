@@ -26,7 +26,7 @@ export default async function OrderPage({ params }: Props) {
   const order = await getOrderByNumber(orderNumber);
   const t = await getTranslations("order");
   const settings = await getSettings();
-  const currency = locale === "ar" ? "دج" : "DA";
+  const currency = "DZD";
 
   if (!order) return <OrderNotFound />;
 

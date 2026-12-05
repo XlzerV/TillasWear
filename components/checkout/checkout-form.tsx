@@ -37,7 +37,7 @@ export function CheckoutForm({
   const locale = useLocale();
   const router = useRouter();
   const { items, count, subtotal, hydrated, clearCart } = useCart();
-  const currency = locale === "ar" ? "دج" : "DA";
+  const currency = "DZD";
 
   const [form, setForm] = useState({
     fullName: "",

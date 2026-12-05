@@ -34,7 +34,7 @@ export default async function HomePage({ params }: Props) {
   const tf = await getTranslations("featured");
   const ts = await getTranslations("story");
   const collection = await getFeaturedCollection();
-  const currency = locale === "ar" ? "دج" : "DA";
+  const currency = "DZD";
 
   const featuredTitle = collection ? collectionTitle(collection, locale) : brand.collection;
   const featuredDescription = collection

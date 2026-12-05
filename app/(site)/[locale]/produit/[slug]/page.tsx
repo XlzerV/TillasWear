@@ -59,7 +59,7 @@ export default async function ProductPage({ params }: Props) {
   const related = await getRelatedProducts(product);
   const name = productName(product, locale);
   const description = productDescription(product, locale);
-  const currency = locale === "ar" ? "دج" : "DA";
+  const currency = "DZD";
   const siteUrl = getSiteUrl();
 
   const jsonLd = {

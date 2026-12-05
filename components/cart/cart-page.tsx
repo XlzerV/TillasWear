@@ -11,7 +11,7 @@ export function CartPage({ freeShippingThreshold = 3 }: { freeShippingThreshold?
   const t = useTranslations("cart");
   const tc = useTranslations("checkout");
   const locale = useLocale();
-  const currency = locale === "ar" ? "دج" : "DA";
+  const currency = "DZD";
   const { items, count, subtotal, hydrated, updateQuantity, removeItem } = useCart();
 
   if (!hydrated) {

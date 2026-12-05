@@ -9,7 +9,7 @@ const priceFormatter = new Intl.NumberFormat("fr-FR", {
   maximumFractionDigits: 0,
 });
 
-export function formatPrice(value: number, currency = "DA") {
+export function formatPrice(value: number, currency = "DZD") {
   return `${priceFormatter.format(value).replace(/\u202f|\u00a0/g, " ")} ${currency}`;
 }
 
