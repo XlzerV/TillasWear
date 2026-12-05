@@ -207,7 +207,7 @@ datasource db {
    | `DATABASE_URL` | URL Transaction pooler Supabase (6543, `?pgbouncer=true&connection_limit=1`) |
    | `DIRECT_URL` | URL Session pooler / directe Supabase (5432) |
    | `AUTH_SECRET` | chaîne aléatoire longue (`openssl rand -base64 32`) |
-   | `ADMIN_EMAIL` | `admin@admin.com` |
+   | `ADMIN_EMAIL` | admin |
    | `ADMIN_PASSWORD` | mot de passe admin |
    | `NEXT_PUBLIC_SITE_URL` | `https://votre-domaine.vercel.app` (sans slash final) |
 
