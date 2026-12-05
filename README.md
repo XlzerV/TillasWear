@@ -48,12 +48,14 @@ Copiez `.env.example` vers `.env` (ou `.env.local`) et renseignez :
 
 | Variable | Obligatoire | Description |
 | --- | --- | --- |
-| `DATABASE_URL` | oui | `file:./dev.db` en local, URL PostgreSQL en production. |
+| `DATABASE_URL` | oui | URL PostgreSQL **poolée** (Supabase « Transaction pooler », port 6543, `?pgbouncer=true&connection_limit=1`). |
+| `DIRECT_URL` | oui | URL PostgreSQL **directe / session pooler** (port 5432), utilisée par Prisma pour `db push` / migrations. |
 | `AUTH_SECRET` | oui | Chaîne aléatoire longue (`openssl rand -base64 32`) signant le cookie admin. |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | oui | Compte créé/actualisé par `npm run db:seed`. |
 | `NEXT_PUBLIC_SITE_URL` | oui | URL publique du site, sans slash final (utilisée pour SEO, sitemap, emails). |
 | `RESEND_API_KEY` | non | Envoi des emails de commande via Resend. |
 | `MAIL_FROM` | non | Expéditeur email, ex. `TillasWear <commandes@tillaswear.com>`. |
+| `OWNER_EMAIL` | non | Destinataire des emails si `settings.ownerEmail` est vide. |
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` | non | Notification Telegram des commandes (peut aussi être saisi dans les paramètres admin). |
 | `BLOB_READ_WRITE_TOKEN` | non | Upload d'images vers Vercel Blob (non branché par défaut, voir §8). |
 
@@ -156,35 +158,40 @@ Aucun produit n'est préchargé : la boutique affiche un état « Bientôt dispo
 
 ---
 
-## 7. Passer à PostgreSQL (production)
+## 7. Base de données PostgreSQL (Supabase)
 
-Le projet utilise SQLite pour un aperçu local sans configuration. Pour la production :
+Le projet utilise **PostgreSQL** (Supabase) en production. Le schéma est déjà configuré :
 
-1. Modifiez `prisma/schema.prisma` :
+```prisma
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+```
 
-   ```prisma
-   datasource db {
-     provider = "postgresql"
-     url      = env("DATABASE_URL")
-   }
+1. Dans Supabase → **Project Settings → Database → Connection string**, copiez :
+   - la chaîne **Transaction pooler** (port `6543`) → `DATABASE_URL`, en ajoutant `?pgbouncer=true&connection_limit=1` ;
+   - la chaîne **Session pooler** ou **Direct connection** (port `5432`) → `DIRECT_URL`.
+
+   ```env
+   DATABASE_URL="postgresql://postgres.<ref>:<motdepasse>@aws-1-<region>.pooler.supabase.com:6543/postgres?pgbouncer=true&connection_limit=1"
+   DIRECT_URL="postgresql://postgres.<ref>:<motdepasse>@aws-1-<region>.pooler.supabase.com:5432/postgres"
    ```
 
-2. Définissez `DATABASE_URL` avec une URL PostgreSQL **poolée** (Neon, Supabase, Railway…) :
+   > Si le mot de passe contient des caractères spéciaux, encodez-le dans l'URL (`@` → `%40`, etc.).
+   > Le pooler IPv4 est préférable : l'hôte `db.<ref>.supabase.co` est parfois IPv6 uniquement.
 
-   ```
-   DATABASE_URL="postgresql://user:password@host:5432/tillaswear?schema=public&pgbouncer=true"
-   ```
-
-3. Appliquez le schéma et le seed :
+2. Créez les tables et le jeu de données de départ (une seule fois) :
 
    ```bash
    npx prisma db push
    npm run db:seed
    ```
 
-4. Régénérez le client : `npm run db:generate`.
+3. Régénérez le client si nécessaire : `npm run db:generate`.
 
-> Le schéma n'utilise aucune fonctionnalité spécifique à SQLite : la migration se limite au provider et à l'URL.
+> `prisma db push` utilise `DIRECT_URL` ; l'application utilise `DATABASE_URL` (poolée) à l'exécution.
 > Pour un historique de migrations versionné, remplacez `db push` par `prisma migrate dev` / `prisma migrate deploy`.
 
 ---
@@ -192,14 +199,23 @@ Le projet utilise SQLite pour un aperçu local sans configuration. Pour la produ
 ## 8. Déploiement sur Vercel
 
 1. Poussez le dépôt sur GitHub/GitLab.
-2. Importez le projet dans Vercel.
-3. Renseignez les variables d'environnement (au minimum `DATABASE_URL`, `AUTH_SECRET`, `NEXT_PUBLIC_SITE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`).
-4. Build command : `npm run build` (le `postinstall` génère Prisma).
-5. Après le premier déploiement, exécutez le seed depuis un environnement connecté à la base de production :
+2. Sur Vercel : **Add New → Project → Import** le dépôt (framework détecté : Next.js).
+3. Renseignez les variables d'environnement (Production **et** Preview) :
 
-   ```bash
-   DATABASE_URL="..." ADMIN_EMAIL="..." ADMIN_PASSWORD="..." npm run db:seed
-   ```
+   | Variable | Valeur |
+   | --- | --- |
+   | `DATABASE_URL` | URL Transaction pooler Supabase (6543, `?pgbouncer=true&connection_limit=1`) |
+   | `DIRECT_URL` | URL Session pooler / directe Supabase (5432) |
+   | `AUTH_SECRET` | chaîne aléatoire longue (`openssl rand -base64 32`) |
+   | `ADMIN_EMAIL` | `siah@tillaswear.com` |
+   | `ADMIN_PASSWORD` | mot de passe admin |
+   | `NEXT_PUBLIC_SITE_URL` | `https://votre-domaine.vercel.app` (sans slash final) |
+
+4. Build command : `npm run build` (exécute `prisma generate && next build`). Install : `npm install`.
+5. Déployez, puis ouvrez `/admin/login` avec `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
+6. Après le premier déploiement, mettez `NEXT_PUBLIC_SITE_URL` à l'URL réelle et redéployez (valeur intégrée au build).
+
+> Le seed (`npm run db:seed`) se lance une fois depuis votre machine pointée sur la base de production — il n'est pas exécuté à chaque déploiement.
 
 ### Images uploadées
 
