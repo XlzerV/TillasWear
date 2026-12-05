@@ -1,11 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import { AlertCircle, Loader2 } from "lucide-react";
 
 export function LoginForm() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -26,8 +24,8 @@ export function LoginForm() {
         setError(data.error || "Connexion impossible.");
         return;
       }
-      router.replace("/admin");
-      router.refresh();
+      window.location.assign("/admin");
+      return;
     } catch {
       setError("Connexion impossible. Réessayez.");
     } finally {
