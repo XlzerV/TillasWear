@@ -1,0 +1,550 @@
+@import "tailwindcss";
+
+@theme {
+  /* Core palette — dark, premium, heritage.
+     Brand values live in /brand.config.ts and are mirrored here for Tailwind. */
+  --color-ink: #0a0a0a; /* page background */
+  --color-surface: #111111; /* cards, drawers, panels */
+  --color-surface-2: #171717; /* hover / raised surface */
+  --color-cream: #f5efe0; /* primary text */
+  --color-cream-deep: #1b1b1b; /* subtle fills, skeletons */
+  --color-muted: #9a9486; /* secondary text */
+  --color-line: #1f1f1f; /* 1px lines */
+  --color-accent: #c9a44c; /* thin gold lines, hover */
+  --color-accent-deep: #8f7435; /* dark gold, decorative */
+  --color-accent-ink: #dcbc6a; /* accessible gold text on dark */
+  --color-highlight: #ffe01b; /* tiny details only */
+  --color-success: #7fbf94;
+  --color-danger: #e58282;
+
+  --font-display: "Jost", "Montserrat", "Futura", "Century Gothic", sans-serif;
+  --font-sans: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-arabic: "Noto Sans Arabic", "Tahoma", sans-serif;
+  --font-tifinagh: "Noto Sans Tifinagh", "Noto Sans Arabic", sans-serif;
+
+  --tracking-widest: 0.3em;
+  --animate-marquee: marquee 52s linear infinite;
+  --animate-fade-up: fade-up 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 500ms ease both;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(22px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+@layer base {
+  :root {
+    --header-height: 76px;
+    color-scheme: dark;
+  }
+
+  * {
+    border-color: var(--color-line);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-ink);
+    color: var(--color-cream);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  html[dir="rtl"] body {
+    font-family: var(--font-arabic);
+  }
+
+  html[dir="rtl"] .font-display:not(.brand-wordmark) {
+    font-family: var(--font-arabic);
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  .font-tifinagh {
+    font-family: var(--font-tifinagh);
+  }
+
+  ::selection {
+    background: var(--color-highlight);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--color-accent);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 1px rgba(201, 164, 76, 0.18);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  img {
+    background: var(--color-surface);
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  select option {
+    background: var(--color-surface);
+    color: var(--color-cream);
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--color-accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .container-wide {
+    width: 100%;
+    max-width: 92rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .container-wide {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .container-wide {
+      padding-inline: 4rem;
+    }
+  }
+
+  /* Wide-tracked geometric display type, like the brand posters. */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .display-wide {
+    letter-spacing: 0.28em;
+  }
+
+  .brand-wordmark {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: 0.38em;
+    text-transform: uppercase;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  .brand-latin {
+    font-family: var(--font-display);
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  html[dir="rtl"] .brand-wordmark,
+  html[dir="rtl"] .brand-latin {
+    font-family: var(--font-display);
+    letter-spacing: 0.3em;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-size: 0.64rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    line-height: 1.3;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .eyebrow::before {
+    content: "";
+    width: 1.5rem;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.75;
+  }
+
+  html[dir="rtl"] .eyebrow {
+    letter-spacing: 0.08em;
+  }
+
+  .btn {
+    display: inline-flex;
+    min-height: 3.15rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0;
+    padding: 0.9rem 1.7rem;
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    line-height: 1;
+    text-transform: uppercase;
+    transition:
+      background-color 450ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 450ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 450ms cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer;
+  }
+
+  html[dir="rtl"] .btn {
+    letter-spacing: 0.08em;
+  }
+
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+
+  /* Primary CTA: solid cream, black text. */
+  .btn-solid {
+    background: var(--color-cream);
+    color: var(--color-ink);
+    border-color: var(--color-cream);
+  }
+
+  .btn-solid:hover:not(:disabled) {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-ink);
+  }
+
+  /* Secondary: 1px cream outline, fills with cream on hover. */
+  .btn-outline {
+    background: transparent;
+    color: var(--color-cream);
+    border-color: rgba(245, 239, 224, 0.55);
+  }
+
+  .btn-outline:hover:not(:disabled) {
+    background: var(--color-cream);
+    border-color: var(--color-cream);
+    color: var(--color-ink);
+  }
+
+  .btn-gold {
+    background: transparent;
+    color: var(--color-accent);
+    border-color: rgba(201, 164, 76, 0.65);
+  }
+
+  .btn-gold:hover:not(:disabled) {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-ink);
+  }
+
+  .btn-light {
+    background: var(--color-cream);
+    border-color: var(--color-cream);
+    color: var(--color-ink);
+  }
+
+  .btn-light:hover:not(:disabled) {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .btn-ghost {
+    border-color: var(--color-line);
+    background: transparent;
+    color: var(--color-muted);
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    border-color: var(--color-accent);
+    color: var(--color-cream);
+  }
+
+  .field {
+    width: 100%;
+    border: 1px solid var(--color-line);
+    border-radius: 0;
+    background: var(--color-surface);
+    padding: 0.85rem 0.95rem;
+    font-size: 0.875rem;
+    color: var(--color-cream);
+    transition:
+      border-color 300ms ease,
+      background-color 300ms ease;
+  }
+
+  .field::placeholder {
+    color: rgba(154, 148, 134, 0.75);
+  }
+
+  .field:hover {
+    border-color: #2d2d2d;
+  }
+
+  .field:focus {
+    outline: none;
+    border-color: var(--color-accent);
+    background: var(--color-surface-2);
+  }
+
+  .field:disabled {
+    opacity: 0.5;
+  }
+
+  .label {
+    display: block;
+    margin-bottom: 0.45rem;
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  html[dir="rtl"] .label {
+    letter-spacing: 0.05em;
+  }
+
+  .link-underline {
+    position: relative;
+    display: inline-block;
+  }
+
+  .link-underline::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    bottom: -4px;
+    width: 100%;
+    height: 1px;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .link-underline:hover::after,
+  .link-underline[aria-current="page"]::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  .image-zoom {
+    overflow: hidden;
+  }
+
+  .image-zoom img {
+    transition: transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .image-zoom:hover img {
+    transform: scale(1.04);
+  }
+
+  .hairline {
+    border-top: 1px solid var(--color-line);
+  }
+
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: var(--animate-marquee);
+  }
+
+  .hero-title {
+    font-size: clamp(3rem, 9vw, 8.5rem);
+  }
+
+  html[dir="rtl"] .hero-title {
+    font-size: clamp(2.35rem, 7.7vw, 6.9rem);
+    line-height: 1.12;
+    letter-spacing: 0;
+  }
+
+  .cart-panel {
+    transform: translateX(100%);
+    transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  html[dir="rtl"] .cart-panel {
+    transform: translateX(-100%);
+  }
+
+  .cart-panel[data-open="true"],
+  html[dir="rtl"] .cart-panel[data-open="true"] {
+    transform: translateX(0);
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Subtle scroll reveal. Respects reduced-motion via the base rule above. */
+  .reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    transition:
+      opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+
+  .reveal[data-visible="true"] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Admin keeps a light, functional workspace inside the dark storefront brand. */
+  .admin-scope {
+    --color-ink: #0b0b0b;
+    --color-ink-soft: #171716;
+    --color-surface: #ffffff;
+    --color-surface-2: #f8f6f1;
+    --color-cream: #f3f1ec;
+    --color-cream-deep: #e9e5db;
+    --color-line: #e2ddd2;
+    --color-muted: #6e6a61;
+    --color-accent: #c9a44c;
+    --color-accent-deep: #a98535;
+    --color-accent-ink: #7a5c1e;
+    color-scheme: light;
+  }
+
+  .admin-card {
+    background: #fff;
+    border: 1px solid #e7e2d8;
+  }
+
+  .admin-input {
+    width: 100%;
+    border: 1px solid #d9d3c7;
+    background: #fff;
+    padding: 0.65rem 0.8rem;
+    font-size: 0.875rem;
+    color: #0b0b0b;
+  }
+
+  .admin-input:focus {
+    outline: 2px solid #c8a24a;
+    outline-offset: 0;
+    border-color: #0b0b0b;
+  }
+
+  .admin-label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #4b4842;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .full-bleed {
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+  }
+
+  .writing-vertical {
+    writing-mode: vertical-rl;
+  }
+
+  .tracking-brand {
+    letter-spacing: 0.38em;
+  }
+
+  .tracking-poster {
+    letter-spacing: 0.24em;
+  }
+
+  .text-gold {
+    color: var(--color-accent);
+  }
+
+  .text-highlight {
+    color: var(--color-highlight);
+  }
+
+  .border-hairline {
+    border-color: var(--color-line);
+  }
+
+  .bg-surface {
+    background-color: var(--color-surface);
+  }
+}

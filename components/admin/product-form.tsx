@@ -1,0 +1,252 @@
+"use client";
+
+import { useActionState } from "react";
+import { saveProduct } from "@/app/(admin)/admin/(dashboard)/actions";
+import { STANDARD_CATEGORIES } from "@/lib/localize";
+import { Field, FormAlert, FormSection, SubmitButton, ToggleRow } from "./form-ui";
+import { ImageField } from "./image-field";
+
+const STANDARD_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "3XL"];
+
+export type ProductFormValues = {
+  id: string;
+  name: string;
+  nameAr: string;
+  slug: string;
+  description: string;
+  descriptionAr: string;
+  category: string;
+  price: number;
+  compareAtPrice: number | null;
+  stock: number;
+  visible: boolean;
+  featured: boolean;
+  imagesList: string[];
+  sizesList: string[];
+  colorsList: string[];
+};
+
+export function ProductForm({ product }: { product?: ProductFormValues }) {
+  const [state, formAction, pending] = useActionState(saveProduct, {});
+  const customSizes = (product?.sizesList ?? []).filter(
+    (size) => !STANDARD_SIZES.includes(size),
+  );
+
+  return (
+    <form action={formAction} className="space-y-5">
+      <input type="hidden" name="id" value={product?.id ?? ""} />
+
+      <FormAlert state={state} />
+
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="space-y-5">
+          <FormSection
+            title="Informations produit"
+            description="Nom, description et catégorie de la pièce."
+          >
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Nom (français)" htmlFor="name">
+                <input
+                  id="name"
+                  name="name"
+                  required
+                  defaultValue={product?.name}
+                  className="admin-input"
+                  placeholder="T-shirt Amazigh"
+                />
+              </Field>
+              <Field label="Nom (arabe)" htmlFor="nameAr" hint="Affiché sur la version arabe.">
+                <input
+                  id="nameAr"
+                  name="nameAr"
+                  dir="rtl"
+                  defaultValue={product?.nameAr}
+                  className="admin-input font-arabic"
+                  placeholder="تي شيرت أمازيغ"
+                />
+              </Field>
+            </div>
+
+            <Field
+              label="Slug"
+              htmlFor="slug"
+              hint="Laissez vide pour le générer automatiquement depuis le nom."
+            >
+              <input
+                id="slug"
+                name="slug"
+                defaultValue={product?.slug}
+                className="admin-input"
+                placeholder="t-shirt-amazigh"
+              />
+            </Field>
+
+            <Field label="Description (français)" htmlFor="description">
+              <textarea
+                id="description"
+                name="description"
+                rows={5}
+                defaultValue={product?.description}
+                className="admin-input resize-y"
+                placeholder="Coton épais, coupe oversize, sérigraphie inspirée des motifs amazighs…"
+              />
+            </Field>
+
+            <Field label="Description (arabe)" htmlFor="descriptionAr">
+              <textarea
+                id="descriptionAr"
+                name="descriptionAr"
+                rows={5}
+                dir="rtl"
+                defaultValue={product?.descriptionAr}
+                className="admin-input resize-y font-arabic"
+                placeholder="وصف المنتج بالعربية…"
+              />
+            </Field>
+          </FormSection>
+
+          <FormSection
+            title="Images"
+            description="La première image sert de visuel principal."
+          >
+            <ImageField initialImages={product?.imagesList} />
+          </FormSection>
+        </div>
+
+        <div className="space-y-5">
+          <FormSection title="Publication">
+            <ToggleRow
+              name="visible"
+              label="Visible en boutique"
+              description="Les produits masqués restent accessibles dans l'admin."
+              defaultChecked={product?.visible ?? true}
+            />
+            <ToggleRow
+              name="featured"
+              label="Produit mis en avant"
+              description="Peut être rattaché à une collection."
+              defaultChecked={product?.featured ?? false}
+            />
+            <div className="border-t border-line pt-4">
+              <SubmitButton pending={pending} className="w-full">
+                {product ? "Mettre à jour le produit" : "Créer le produit"}
+              </SubmitButton>
+            </div>
+          </FormSection>
+
+          <FormSection title="Tarif & stock">
+            <Field label="Prix (DA)" htmlFor="price">
+              <input
+                id="price"
+                name="price"
+                type="number"
+                min={0}
+                step={50}
+                required
+                defaultValue={product?.price ?? ""}
+                className="admin-input"
+                placeholder="4500"
+              />
+            </Field>
+            <Field
+              label="Prix barré (DA)"
+              htmlFor="compareAtPrice"
+              hint="Optionnel — affiche une réduction."
+            >
+              <input
+                id="compareAtPrice"
+                name="compareAtPrice"
+                type="number"
+                min={0}
+                step={50}
+                defaultValue={product?.compareAtPrice ?? ""}
+                className="admin-input"
+                placeholder="6000"
+              />
+            </Field>
+            <Field label="Stock" htmlFor="stock">
+              <input
+                id="stock"
+                name="stock"
+                type="number"
+                min={0}
+                step={1}
+                required
+                defaultValue={product?.stock ?? 0}
+                className="admin-input"
+              />
+            </Field>
+            <Field
+              label="Catégorie"
+              htmlFor="category"
+              hint="Choisissez une catégorie existante ou saisissez-en une nouvelle."
+            >
+              <input
+                id="category"
+                name="category"
+                required
+                list="product-categories"
+                defaultValue={product?.category ?? STANDARD_CATEGORIES[0]}
+                className="admin-input"
+              />
+              <datalist id="product-categories">
+                {STANDARD_CATEGORIES.map((category) => (
+                  <option key={category} value={category} />
+                ))}
+              </datalist>
+            </Field>
+          </FormSection>
+
+          <FormSection title="Tailles & couleurs">
+            <div>
+              <span className="admin-label">Tailles disponibles</span>
+              <div className="grid grid-cols-4 gap-1.5">
+                {STANDARD_SIZES.map((size) => (
+                  <label
+                    key={size}
+                    className="flex cursor-pointer items-center justify-center border border-line bg-white py-2 text-[11px] font-medium has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-cream"
+                  >
+                    <input
+                      type="checkbox"
+                      name="sizes"
+                      value={size}
+                      defaultChecked={product?.sizesList.includes(size)}
+                      className="sr-only"
+                    />
+                    {size}
+                  </label>
+                ))}
+              </div>
+            </div>
+            <Field
+              label="Tailles personnalisées"
+              htmlFor="customSizes"
+              hint="Séparées par des espaces ou des virgules."
+            >
+              <input
+                id="customSizes"
+                name="customSizes"
+                defaultValue={customSizes.join(" ")}
+                className="admin-input"
+                placeholder="Unique, 4XL…"
+              />
+            </Field>
+            <Field
+              label="Couleurs"
+              htmlFor="colors"
+              hint="Séparées par des virgules."
+            >
+              <input
+                id="colors"
+                name="colors"
+                defaultValue={product?.colorsList.join(", ")}
+                className="admin-input"
+                placeholder="Noir, Crème, Vert olive"
+              />
+            </Field>
+          </FormSection>
+        </div>
+      </div>
+    </form>
+  );
+}

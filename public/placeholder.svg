@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000">
+  <rect width="800" height="1000" fill="#EAE4D8"/>
+  <circle cx="400" cy="430" r="160" fill="none" stroke="#D9D3C7" stroke-width="1"/>
+  <path d="M400 300l25 90h95l-77 56 29 90-72-53-72 53 29-90-77-56h95z" fill="none" stroke="#C8A24A" stroke-width="2"/>
+  <text x="400" y="700" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="22" letter-spacing="8" fill="#0B0B0B">TILLASWEAR</text>
+  <text x="400" y="730" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" letter-spacing="4" fill="#6E6A61">CULTURE. IDENTITÉ. STYLE.</text>
+</svg>

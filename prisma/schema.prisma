@@ -1,0 +1,161 @@
+// TillasWear database schema.
+// Production uses PostgreSQL (Supabase). DATABASE_URL is the pooled connection
+// used by the app at runtime; DIRECT_URL is the direct connection used by Prisma
+// for migrations / `db push`. See README.md → "Passer à PostgreSQL".
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Setting {
+  id                    Int      @id @default(1)
+  announcement          String   @default("Livraison gratuite à partir de 3 articles commandés")
+  announcementAr        String   @default("التوصيل مجاني ابتداءً من 3 قطع")
+  announcementEnabled   Boolean  @default(true)
+  freeShippingThreshold Int      @default(3)
+  whatsappNumber        String   @default("213783252230")
+  contactEmail          String   @default("tillaswear@gmail.com")
+  contactPhone          String   @default("+213783252230")
+  ownerEmail            String   @default("hello@tillaswear.com")
+  telegramBotToken      String   @default("")
+  telegramChatId        String   @default("")
+  facebookPixel         String   @default("")
+  tiktokPixel           String   @default("")
+  socialFacebook        String   @default("https://facebook.com/tillaswear")
+  socialInstagram       String   @default("https://instagram.com/tillaswear")
+  socialTwitter         String   @default("https://x.com/tillaswear")
+  socialTiktok          String   @default("https://tiktok.com/@tillaswear")
+  metaTitle             String   @default("TillasWear — Culture. Identité. Style.")
+  metaDescription       String   @default("Streetwear algérien inspiré de notre culture et de notre identité. Livraison partout en Algérie, paiement à la livraison.")
+  defaultHomeFee        Int      @default(700)
+  defaultDeskFee        Int      @default(450)
+  updatedAt             DateTime @updatedAt
+
+  @@map("settings")
+}
+
+model Admin {
+  id           String   @id @default(cuid())
+  name         String   @default("Administrateur")
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  @@map("admins")
+}
+
+model Product {
+  id             String   @id @default(cuid())
+  slug           String   @unique
+  name           String
+  nameAr         String   @default("")
+  description    String   @default("")
+  descriptionAr  String   @default("")
+  category       String   @default("T-shirts")
+  price          Int
+  compareAtPrice Int?
+  images         String   @default("[]")
+  sizes          String   @default("[]")
+  colors         String   @default("[]")
+  stock          Int      @default(0)
+  visible        Boolean  @default(true)
+  featured       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  orderItems     OrderItem[]
+  collections    Collection[] @relation("FeaturedCollection")
+
+  @@index([visible, category])
+  @@map("products")
+}
+
+model Collection {
+  id               String   @id @default(cuid())
+  slug             String   @unique
+  title            String
+  titleAr          String   @default("")
+  description      String   @default("")
+  descriptionAr    String   @default("")
+  images           String   @default("[]")
+  featuredProductId String?
+  visible          Boolean  @default(true)
+  position         Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  featuredProduct Product? @relation("FeaturedCollection", fields: [featuredProductId], references: [id], onDelete: SetNull)
+
+  @@index([visible, position])
+  @@map("collections")
+}
+
+model Order {
+  id           String   @id @default(cuid())
+  orderNumber  String   @unique
+  fullName     String
+  phone        String
+  email        String   @default("")
+  wilayaCode   Int
+  wilayaName   String
+  commune      String
+  address      String
+  deliveryType String   @default("home")
+  notes        String   @default("")
+  subtotal     Int
+  deliveryFee  Int
+  total        Int
+  itemsCount   Int
+  status       String   @default("new")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  items OrderItem[]
+
+  @@index([status, createdAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  productId String?
+  name      String
+  slug      String  @default("")
+  image     String  @default("")
+  price     Int
+  quantity  Int
+  size      String  @default("")
+  color     String  @default("")
+
+  order   Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@map("order_items")
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  locale    String   @default("fr")
+  createdAt DateTime @default(now())
+
+  @@map("newsletter_subscribers")
+}
+
+model DeliveryFee {
+  id          String  @id @default(cuid())
+  wilayaCode  Int     @unique
+  wilayaName  String
+  homeFee     Int
+  deskFee     Int
+  active      Boolean @default(true)
+
+  @@map("delivery_fees")
+}

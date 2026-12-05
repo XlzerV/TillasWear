@@ -1,0 +1,248 @@
+"use client";
+
+import { useState } from "react";
+import { Minus, Plus, ShoppingBag, Truck } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
+import { useCart } from "@/components/cart/cart-provider";
+import { productName } from "@/lib/localize";
+import type { StoreProduct } from "@/lib/store";
+import { cn, formatPrice } from "@/lib/utils";
+
+export function AddToCart({ product }: { product: StoreProduct }) {
+  const t = useTranslations("product");
+  const tc = useTranslations("cart");
+  const locale = useLocale();
+  const router = useRouter();
+  const { addItem } = useCart();
+  const currency = locale === "ar" ? "دج" : "DA";
+  const name = productName(product, locale);
+
+  const [size, setSize] = useState(product.sizesList.length === 1 ? product.sizesList[0] : "");
+  const [color, setColor] = useState(
+    product.colorsList.length === 1 ? product.colorsList[0] : "",
+  );
+  const [quantity, setQuantity] = useState(1);
+  const [error, setError] = useState("");
+
+  const soldOut = product.stock <= 0;
+
+  function validate() {
+    if (soldOut) return false;
+    if (product.sizesList.length > 0 && !size) {
+      setError(t("selectSize"));
+      return false;
+    }
+    if (product.colorsList.length > 0 && !color) {
+      setError(t("selectColor"));
+      return false;
+    }
+    setError("");
+    return true;
+  }
+
+  function add(redirect?: boolean) {
+    if (!validate()) return;
+    addItem({
+      productId: product.id,
+      slug: product.slug,
+      name,
+      price: product.price,
+      image: product.imagesList[0] ?? "",
+      size,
+      color,
+      quantity,
+      stock: product.stock,
+    });
+    if (redirect) {
+      router.push("/checkout");
+    }
+  }
+
+  function orderNow() {
+    if (!validate()) {
+      document
+        .getElementById("size-selector")
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    add(true);
+  }
+
+  return (
+    <>
+      <div className="mt-7 space-y-6">
+        {product.sizesList.length > 0 && (
+          <fieldset id="size-selector" className="scroll-mt-28">
+            <div className="flex items-center justify-between">
+              <legend className="label !mb-0">{t("sizes")}</legend>
+              {size && (
+                <span className="text-[10px] uppercase tracking-[0.14em] text-accent">
+                  {size}
+                </span>
+              )}
+            </div>
+            <div className="mt-2.5 flex flex-wrap gap-1.5">
+              {product.sizesList.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => {
+                    setSize(item);
+                    setError("");
+                  }}
+                  aria-pressed={size === item}
+                  className={cn(
+                    "grid h-10 min-w-11 place-items-center border px-3 text-[11px] font-medium uppercase transition-colors duration-300",
+                    size === item
+                      ? "border-cream bg-cream text-ink"
+                      : "border-line text-cream/75 hover:border-cream/60 hover:text-cream",
+                  )}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        )}
+
+        {product.colorsList.length > 0 && (
+          <fieldset>
+            <legend className="label">{t("colors")}</legend>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {product.colorsList.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => {
+                    setColor(item);
+                    setError("");
+                  }}
+                  aria-pressed={color === item}
+                  className={cn(
+                    "border px-3 py-2 text-[10px] font-medium uppercase tracking-[0.1em] transition-colors duration-300",
+                    color === item
+                      ? "border-cream bg-cream text-ink"
+                      : "border-line text-muted hover:border-cream/60 hover:text-cream",
+                  )}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        )}
+
+        <div>
+          <p className="label">{t("quantity")}</p>
+          <div className="flex w-fit items-center border border-line">
+            <button
+              type="button"
+              onClick={() => setQuantity((value) => Math.max(1, value - 1))}
+              disabled={quantity <= 1 || soldOut}
+              className="grid size-10 place-items-center text-cream/70 transition-colors hover:bg-surface-2 hover:text-cream disabled:opacity-30"
+              aria-label="−"
+            >
+              <Minus className="size-3.5" />
+            </button>
+            <span className="w-10 text-center text-sm tabular-nums">{quantity}</span>
+            <button
+              type="button"
+              onClick={() =>
+                setQuantity((value) =>
+                  Math.min(product.stock > 0 ? product.stock : 99, value + 1),
+                )
+              }
+              disabled={soldOut || (product.stock > 0 && quantity >= product.stock)}
+              className="grid size-10 place-items-center text-cream/70 transition-colors hover:bg-surface-2 hover:text-cream disabled:opacity-30"
+              aria-label="+"
+            >
+              <Plus className="size-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {error && (
+          <p
+            className="border-s border-danger ps-2.5 text-[11px] font-medium text-danger"
+            role="alert"
+          >
+            {error}
+          </p>
+        )}
+
+        <div className="grid gap-2">
+          <button
+            type="button"
+            onClick={() => add()}
+            disabled={soldOut}
+            className="btn btn-solid w-full"
+          >
+            <ShoppingBag className="size-4" strokeWidth={1.5} />
+            {soldOut ? t("outOfStock") : t("addToCart")}
+          </button>
+          <button
+            type="button"
+            onClick={() => add(true)}
+            disabled={soldOut}
+            className="btn btn-outline w-full"
+          >
+            {t("buyNow")}
+          </button>
+        </div>
+
+        <p className="sr-only" aria-live="polite">
+          {tc("itemAdded")}
+        </p>
+
+        <div className="grid grid-cols-2 gap-3 border-y border-line py-4">
+          <div className="flex items-start gap-2">
+            <Truck className="mt-0.5 size-4 shrink-0 text-accent" strokeWidth={1.5} />
+            <div>
+              <p className="text-[10px] font-medium uppercase tracking-[0.08em]">
+                {t("deliveryInfo")}
+              </p>
+              <p className="mt-0.5 text-[10px] text-muted">58 wilayas</p>
+            </div>
+          </div>
+          <div className="flex items-start gap-2">
+            <ShoppingBag className="mt-0.5 size-4 shrink-0 text-accent" strokeWidth={1.5} />
+            <div>
+              <p className="text-[10px] font-medium uppercase tracking-[0.08em]">
+                {t("cod")}
+              </p>
+              <p className="mt-0.5 text-[10px] text-muted">DZD</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-ink/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md lg:hidden">
+        {error && (
+          <p className="mb-2 text-[10px] font-medium text-danger" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="flex items-center gap-3">
+          <div className="min-w-0">
+            <p className="brand-latin text-[7px] text-accent">{t("label")}</p>
+            <p className="mt-0.5 truncate text-[10px] font-medium uppercase tracking-[0.06em] text-cream">
+              {name}
+            </p>
+          </div>
+          <p className="ms-auto hidden shrink-0 text-[11px] text-cream/80 sm:block">
+            {formatPrice(product.price, currency)}
+          </p>
+          <button
+            type="button"
+            onClick={orderNow}
+            disabled={soldOut}
+            className="btn btn-solid ms-auto min-h-11 shrink-0 px-4 text-[9px] sm:ms-0"
+          >
+            {soldOut ? t("outOfStock") : t("order")}
+          </button>
+        </div>
+      </div>
+    </>
+  );
+}
