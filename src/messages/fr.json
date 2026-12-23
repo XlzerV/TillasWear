@@ -81,7 +81,8 @@
     "location": "Alger, Algérie",
     "admin": "Espace administration",
     "country": "DZD — Algérie ✦ 58 wilayas",
-    "whatsappMessage": "Bonjour TillasWear, je souhaite des informations."
+    "whatsappMessage": "Bonjour TillasWear, je souhaite des informations.",
+    "legal": "Informations légales"
   },
   "shop": {
     "eyebrow": "Toutes les pièces",
@@ -274,5 +275,61 @@
     "open": "Ouvrir",
     "skip": "Aller au contenu principal",
     "admin": "Administration"
+  },
+  "splash": {
+    "skip": "Cliquer ou appuyer pour passer",
+    "loading": "Chargement"
+  },
+  "header": {
+    "collection": "COLLECTION",
+    "ourStory": "OUR STORY",
+    "products": "PRODUCTS",
+    "kabylie": "KABYLIE",
+    "search": "Rechercher",
+    "cart": "Panier",
+    "menu": "Menu",
+    "close": "Fermer"
+  },
+  "search": {
+    "title": "Rechercher",
+    "placeholder": "Rechercher une pièce, une couleur…",
+    "empty": "Aucun résultat.",
+    "close": "Fermer",
+    "results": "{count} résultats"
+  },
+  "home": {
+    "valueHeavy": "340 GSM HEAVYWEIGHT",
+    "valueBoxy": "BOXY OVERSIZED",
+    "valueUnisex": "UNISEX",
+    "valueShipping": "Livraison gratuite dès 3 articles",
+    "collectionEyebrow": "COLLECTION 01 — IDURAR",
+    "collectionTitle": "LA COLLECTION",
+    "storyEyebrow": "OUR STORY",
+    "storyLine1": "Née dans les montagnes du Djurdjura.",
+    "storyLine2": "Une identité qui ne s'efface jamais.",
+    "kabylieEyebrow": "KABYLIE",
+    "kabylieTitle": "SYMBOLES & RACINES",
+    "colorEyebrow": "COLOR STORY",
+    "colorTitle": "TROIS TEINTES, UNE IDENTITÉ",
+    "newsletterEyebrow": "RESTEZ INFORMÉ",
+    "newsletterTitle": "REJOIGNEZ TILLAS",
+    "newsletterText": "Nouveautés, éditions limitées et histoires du Djurdjura.",
+    "explore": "EXPLORER LA COLLECTION",
+    "viewAll": "VOIR TOUS LES PRODUITS"
+  },
+  "culture": {
+    "symbol1Title": "AZERZAI",
+    "symbol1Text": "Le losange amazigh, symbole de protection et d'identité.",
+    "symbol2Title": "TIFINAGH",
+    "symbol2Text": "L'écriture ancienne, gravée dans la mémoire des montagnes.",
+    "symbol3Title": "DJURDJURA",
+    "symbol3Text": "La chaîne montagneuse qui veille sur la Kabylie."
+  },
+  "legal": {
+    "privacy": "Confidentialité",
+    "terms": "Conditions de vente",
+    "returns": "Retours & échanges",
+    "contact": "Contact",
+    "tracking": "Suivre ma commande"
   }
 }

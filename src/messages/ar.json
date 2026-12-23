@@ -81,7 +81,8 @@
     "location": "الجزائر العاصمة، الجزائر",
     "admin": "لوحة الإدارة",
     "country": "دج — الجزائر ✦ 58 ولاية",
-    "whatsappMessage": "مرحبًا TillasWear، أرغب في الحصول على معلومات."
+    "whatsappMessage": "مرحبًا TillasWear، أرغب في الحصول على معلومات.",
+    "legal": "معلومات قانونية"
   },
   "shop": {
     "eyebrow": "كل القطع",
@@ -274,5 +275,61 @@
     "open": "فتح",
     "skip": "الانتقال إلى المحتوى",
     "admin": "الإدارة"
+  },
+  "splash": {
+    "skip": "اضغط أو انقر للتخطي",
+    "loading": "جارٍ التحميل"
+  },
+  "header": {
+    "collection": "المجموعة",
+    "ourStory": "قصتنا",
+    "products": "المنتجات",
+    "kabylie": "القبائل",
+    "search": "بحث",
+    "cart": "السلة",
+    "menu": "القائمة",
+    "close": "إغلاق"
+  },
+  "search": {
+    "title": "بحث",
+    "placeholder": "ابحث عن قطعة أو لون…",
+    "empty": "لا توجد نتائج.",
+    "close": "إغلاق",
+    "results": "{count} نتائج"
+  },
+  "home": {
+    "valueHeavy": "قطن ثقيل 340 غرام",
+    "valueBoxy": "قصة مريحة واسعة",
+    "valueUnisex": "للجنسين",
+    "valueShipping": "توصيل مجاني ابتداءً من 3 قطع",
+    "collectionEyebrow": "المجموعة 01 — إيدورار",
+    "collectionTitle": "المجموعة",
+    "storyEyebrow": "قصتنا",
+    "storyLine1": "ولدت من جبال جرجرة.",
+    "storyLine2": "هوية لا تتلاشى أبداً.",
+    "kabylieEyebrow": "القبائل",
+    "kabylieTitle": "رموز وجذور",
+    "colorEyebrow": "قصة الألوان",
+    "colorTitle": "ثلاثة ألوان، هوية واحدة",
+    "newsletterEyebrow": "ابقَ على اطلاع",
+    "newsletterTitle": "انضم إلى تيلاس",
+    "newsletterText": "جديد الإصدارات المحدودة وقصص جرجرة.",
+    "explore": "اكتشف المجموعة",
+    "viewAll": "عرض كل المنتجات"
+  },
+  "culture": {
+    "symbol1Title": "أزراراي",
+    "symbol1Text": "المعين الأمازيغي، رمز الحماية والهوية.",
+    "symbol2Title": "تفيناغ",
+    "symbol2Text": "الكتابة القديمة المحفوظة في ذاكرة الجبال.",
+    "symbol3Title": "جرجرة",
+    "symbol3Text": "السلسلة الجبلية التي تحرس القبائل."
+  },
+  "legal": {
+    "privacy": "الخصوصية",
+    "terms": "شروط البيع",
+    "returns": "الاستبدال والإرجاع",
+    "contact": "اتصل بنا",
+    "tracking": "تتبع طلبك"
   }
 }

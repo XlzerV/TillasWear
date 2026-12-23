@@ -2,29 +2,16 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
-import "@fontsource/jost/400.css";
-import "@fontsource/jost/500.css";
-import "@fontsource/jost/600.css";
-import "@fontsource/inter/400.css";
-import "@fontsource/inter/500.css";
-import "@fontsource/inter/600.css";
-import "@fontsource/inter/700.css";
-import "@fontsource/noto-sans-arabic/400.css";
-import "@fontsource/noto-sans-arabic/600.css";
-import "@fontsource/noto-sans-arabic/700.css";
-import "@fontsource/noto-sans-arabic/800.css";
-import "@fontsource/noto-sans-tifinagh/400.css";
 import "@/app/globals.css";
-import { brand } from "@/brand.config";
+import { brand } from "@/config/brand";
 import { routing } from "@/i18n/routing";
 import { getSettings } from "@/lib/settings";
-import { AnnouncementBar } from "@/components/site/announcement-bar";
+import { getSiteUrl } from "@/lib/site";
 import { Header } from "@/components/site/header";
 import { Footer } from "@/components/site/footer";
+import { IntroSplash } from "@/components/site/intro-splash";
 import { CartProvider } from "@/components/cart/cart-provider";
 import { CartDrawer } from "@/components/cart/cart-drawer";
-import { getAnnouncement } from "@/lib/settings";
-import { getSiteUrl } from "@/lib/site";
 
 type Props = {
   children: React.ReactNode;
@@ -55,44 +42,36 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
     metadataBase: new URL(siteUrl),
     title: {
       default: settings.metaTitle || t("title"),
-      template: "%s — TillasWear",
+      template: `%s — ${brand.name}`,
     },
     description: settings.metaDescription || t("description"),
     applicationName: brand.name,
-    keywords: [
-      "TillasWear",
-      "streetwear algérien",
-      "streetwear Algérie",
-      "vêtements Algérie",
-      "mode algérienne",
-      "Amazigh",
-      "t-shirt Algérie",
-      "hoodie Algérie",
-      "paiement à la livraison",
-    ],
     authors: [{ name: brand.name }],
     creator: brand.name,
     alternates: {
       canonical: `/${locale}`,
       languages: {
         fr: "/fr",
+        en: "/en",
         ar: "/ar",
         "x-default": "/fr",
       },
     },
     openGraph: {
       type: "website",
-      locale: locale === "ar" ? "ar_DZ" : "fr_DZ",
-      alternateLocale: locale === "ar" ? "fr_DZ" : "ar_DZ",
+      locale: locale === "ar" ? "ar_DZ" : locale === "en" ? "en_DZ" : "fr_DZ",
+      alternateLocale: routing.locales
+        .filter((l) => l !== locale)
+        .map((l) => (l === "ar" ? "ar_DZ" : l === "en" ? "en_DZ" : "fr_DZ")),
       url: `/${locale}`,
       siteName: brand.name,
       title: settings.metaTitle || t("title"),
       description: settings.metaDescription || t("description"),
       images: [
         {
-          url: brand.assets.og,
-          width: 1200,
-          height: 630,
+          url: brand.assets.heroBg,
+          width: 907,
+          height: 1280,
           alt: `${brand.name} — ${brand.slogan}`,
         },
       ],
@@ -101,7 +80,7 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
       card: "summary_large_image",
       title: settings.metaTitle || t("title"),
       description: settings.metaDescription || t("description"),
-      images: [brand.assets.og],
+      images: [brand.assets.heroBg],
     },
     robots: {
       index: true,
@@ -125,56 +104,21 @@ export default async function LocaleLayout({ children, params }: Props) {
   setRequestLocale(locale);
   const messages = await getMessages();
   const settings = await getSettings();
-  const announcement = getAnnouncement(settings, locale);
   const tNav = await getTranslations("nav");
-  const tAnnouncement = await getTranslations("announcement");
   const dir = locale === "ar" ? "rtl" : "ltr";
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "ClothingStore",
-    name: brand.name,
-    url: getSiteUrl(),
-    image: `${getSiteUrl()}${brand.assets.og}`,
-    logo: `${getSiteUrl()}${brand.assets.logo}`,
-    description: settings.metaDescription,
-    currenciesAccepted: "DZD",
-    paymentAccepted: "Cash on Delivery",
-    address: {
-      "@type": "PostalAddress",
-      addressCountry: "DZ",
-      addressLocality: "Alger",
-    },
-    sameAs: [
-      settings.socialFacebook,
-      settings.socialInstagram,
-      settings.socialTwitter,
-      settings.socialTiktok,
-    ].filter(Boolean),
-  };
 
   return (
     <html lang={locale} dir={dir}>
       <body>
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-ink focus:px-4 focus:py-2 focus:text-cream"
+          className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[110] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-obsidian"
         >
           {tNav("home")}
         </a>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
         <NextIntlClientProvider messages={messages}>
           <CartProvider>
-            {settings.announcementEnabled && (
-              <AnnouncementBar
-                text={announcement}
-                closeLabel={tNav("close")}
-                label={tAnnouncement("label")}
-              />
-            )}
+            <IntroSplash />
             <Header />
             <main id="main-content">{children}</main>
             <Footer settings={settings} />
