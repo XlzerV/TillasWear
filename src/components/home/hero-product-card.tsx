@@ -8,22 +8,15 @@ import { cn } from "@/lib/utils";
 import { brand, heroColorways, hoodieSpecs } from "@/config/brand";
 
 /**
- * White product card used in the hero: front/back hoodie composition,
- * colorway name, specs and interactive swatches that switch the composition.
+ * White product card used in the hero: real hoodie photo, colorway name,
+ * specs and swatches that switch between the two official colorways.
  */
 export function HeroProductCard({ initialIndex = 0 }: { initialIndex?: number }) {
   const [index, setIndex] = useState(initialIndex);
-  const [hovered, setHovered] = useState(false);
   const colorway = heroColorways[index];
-  const front = hovered ? colorway.back : colorway.front;
-  const back = hovered ? colorway.front : colorway.back;
 
   return (
-    <article
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      className="card-light lift group relative flex w-[290px] shrink-0 snap-center flex-col overflow-hidden p-4 sm:w-[340px] lg:w-auto"
-    >
+    <article className="card-light lift group relative flex w-[290px] shrink-0 snap-center flex-col overflow-hidden p-4 sm:w-[340px] lg:w-auto">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h3 className="display text-[26px] leading-none text-obsidian">
@@ -42,35 +35,20 @@ export function HeroProductCard({ initialIndex = 0 }: { initialIndex?: number })
         </Link>
       </div>
 
-      {/* Front + back composition */}
-      <div className="relative mt-3 grid aspect-[4/3.6] grid-cols-[1.25fr_0.75fr] gap-1.5 overflow-hidden rounded-xl bg-slate-900">
-        <div className="relative overflow-hidden rounded-lg bg-obsidian">
-          <Image
-            src={front}
-            alt={`${brand.heroWordmark} — ${colorway.name} — face avant`}
-            fill
-            sizes="(max-width: 1024px) 45vw, 220px"
-            className="object-cover object-center transition-opacity duration-400"
-          />
-          <span aria-hidden="true" className="absolute inset-x-0 top-0 flex h-[3px]">
-            <span className="w-1/2" style={{ backgroundColor: colorway.swatch.primary }} />
-            <span className="w-1/2" style={{ backgroundColor: colorway.swatch.secondary }} />
-          </span>
-        </div>
-        <div className="relative overflow-hidden rounded-lg bg-obsidian">
-          <Image
-            src={back}
-            alt={`${brand.heroWordmark} — ${colorway.name} — face arrière`}
-            fill
-            sizes="(max-width: 1024px) 28vw, 140px"
-            className="object-cover object-center transition-opacity duration-400"
-          />
-          <span
-            aria-hidden="true"
-            className="absolute inset-x-0 bottom-0 h-[3px]"
-            style={{ backgroundColor: colorway.swatch.secondary }}
-          />
-        </div>
+      {/* New hoodie photo */}
+      <div className="relative mt-3 aspect-[3/4] overflow-hidden rounded-xl bg-white">
+        <Image
+          key={colorway.id}
+          src={colorway.front}
+          alt={`${brand.heroWordmark} hoodie — ${colorway.name}`}
+          fill
+          sizes="(max-width: 1024px) 70vw, 320px"
+          className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+        />
+        <span aria-hidden="true" className="absolute inset-x-0 top-0 flex h-[3px]">
+          <span className="w-1/2" style={{ backgroundColor: colorway.swatch.primary }} />
+          <span className="w-1/2" style={{ backgroundColor: colorway.swatch.secondary }} />
+        </span>
       </div>
 
       <p className="mt-3 text-center text-[10px] font-medium tracking-[0.02em] text-obsidian/70">

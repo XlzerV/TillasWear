@@ -114,8 +114,8 @@ export function SearchOverlay({
             >
               <div className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-slate-800">
                 <img
-                  src={brand.assets.hoodieFront}
-                  alt="Hoodie TILLAS"
+                  src={brand.assets.hoodieBlackGold}
+                  alt="Hoodie TILLAS — Black-Gold"
                   className="size-full object-cover"
                 />
               </div>

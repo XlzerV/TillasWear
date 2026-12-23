@@ -12,16 +12,16 @@ export async function CollectionSection() {
   const tiles = [
     {
       href: "/produit/hoodie-tillas",
-      image: brand.assets.posterTillas,
-      alt: `${brand.heroWordmark} — ${brand.slogan}`,
-      label: "01 / HOODIE TILLAS",
+      image: brand.assets.hoodieBlackGreenYellow,
+      alt: `${brand.heroWordmark} hoodie — Black-Green-Yellow`,
+      label: "01 / BLACK-GREEN-YELLOW",
       title: brand.heroWordmark,
     },
     {
       href: "/boutique",
-      image: brand.assets.hoodieBack,
-      alt: `${brand.headerWordmark} — ${brand.origin}`,
-      label: "02 / IDURAR",
+      image: brand.assets.hoodieBlackGold,
+      alt: `${brand.heroWordmark} hoodie — Black-Gold`,
+      label: "02 / BLACK-GOLD",
       title: brand.slogan,
     },
   ];
