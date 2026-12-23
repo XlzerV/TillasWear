@@ -11,14 +11,14 @@ export async function CollectionSection() {
 
   const tiles = [
     {
-      href: "/produit/hoodie-tillas",
+      href: "/produit/hoodie-black-green-yellow",
       image: brand.assets.hoodieBlackGreenYellow,
       alt: `${brand.heroWordmark} hoodie — Black-Green-Yellow`,
       label: "01 / BLACK-GREEN-YELLOW",
       title: brand.heroWordmark,
     },
     {
-      href: "/boutique",
+      href: "/produit/hoodie-black-gold",
       image: brand.assets.hoodieBlackGold,
       alt: `${brand.heroWordmark} hoodie — Black-Gold`,
       label: "02 / BLACK-GOLD",

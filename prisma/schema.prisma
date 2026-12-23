@@ -35,6 +35,8 @@ model Setting {
   metaDescription       String   @default("Streetwear algérien inspiré de notre culture et de notre identité. Livraison partout en Algérie, paiement à la livraison.")
   defaultHomeFee        Int      @default(700)
   defaultDeskFee        Int      @default(450)
+  /** Supplement for the "hoodie with DTF" finish, in DA. Owner-editable in /admin. */
+  dtfFee                Int      @default(500)
   updatedAt             DateTime @updatedAt
 
   @@map("settings")
@@ -133,6 +135,8 @@ model OrderItem {
   quantity  Int
   size      String  @default("")
   color     String  @default("")
+  dtf       Boolean @default(false)
+  dtfFee    Int     @default(0)
 
   order   Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)

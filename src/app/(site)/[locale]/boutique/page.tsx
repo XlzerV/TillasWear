@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props) {
     description:
       locale === "ar"
         ? "كل قطع تيليس وير. إصدارات محدودة، توصيل إلى كل الولايات، والدفع عند الاستلام."
-        : "Toutes les pièces TillasWear. Éditions limitées, livraison dans les 58 wilayas et paiement à la livraison.",
+        : "Toutes les pièces TillasWear. Éditions limitées, livraison dans toutes les wilayas et paiement à la livraison.",
     alternates: { canonical: `/${locale}/boutique` },
   };
 }
@@ -93,7 +93,7 @@ export default async function ShopPage({ params, searchParams }: Props) {
                 </div>
               </div>
               <div className="lg:col-span-7">
-                <p className="brand-latin text-[8px] text-accent">IDURAR — 01</p>
+                <p className="brand-latin text-[8px] text-accent">DJURDJURA 01</p>
                 <p className="display mt-4 text-[clamp(1.7rem,3.8vw,3.2rem)] text-cream">
                   {t("empty")}
                 </p>

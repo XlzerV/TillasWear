@@ -26,7 +26,7 @@ export default async function KabyliePage({ params }: Props) {
         <div className="mt-10 grid items-center gap-8 lg:grid-cols-2">
           <div className="relative aspect-[3/4] overflow-hidden rounded-[18px] border border-hairline bg-slate-900">
             <Image
-              src={brand.assets.posterIdurar}
+              src={brand.assets.heroBg}
               alt={`${brand.origin} — ${brand.slogan}`}
               fill
               priority

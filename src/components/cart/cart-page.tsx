@@ -11,7 +11,7 @@ export function CartPage({ freeShippingThreshold = 3 }: { freeShippingThreshold?
   const t = useTranslations("cart");
   const tc = useTranslations("checkout");
   const locale = useLocale();
-  const currency = "DZD";
+  const currency = "DA";
   const { items, count, subtotal, hydrated, updateQuantity, removeItem } = useCart();
 
   if (!hydrated) {
@@ -108,10 +108,11 @@ export function CartPage({ freeShippingThreshold = 3 }: { freeShippingThreshold?
                         {item.size && `${t("size")} ${item.size}`}
                         {item.size && item.color && " / "}
                         {item.color && `${t("color")} ${item.color}`}
+                        {item.dtf && " / DTF"}
                       </p>
                     </div>
                     <p className="text-[12px] font-medium sm:text-sm">
-                      {formatPrice(item.price * item.quantity, currency)}
+                      {formatPrice((item.unitPrice ?? item.price) * item.quantity, currency)}
                     </p>
                   </div>
 

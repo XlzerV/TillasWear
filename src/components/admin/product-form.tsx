@@ -145,7 +145,7 @@ export function ProductForm({ product }: { product?: ProductFormValues }) {
                 required
                 defaultValue={product?.price ?? ""}
                 className="admin-input"
-                placeholder="4500"
+                placeholder="6500"
               />
             </Field>
             <Field

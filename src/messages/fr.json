@@ -17,7 +17,7 @@
     "algeria": "Algérie",
     "location": "Alger — Algérie",
     "slogan": "ROOTS NEVER FADE",
-    "collection": "IDURAR — 01"
+    "collection": "DJURDJURA 01"
   },
   "announcement": {
     "label": "Annonce",
@@ -25,7 +25,7 @@
   },
   "hero": {
     "eyebrow": "Héritage — Streetwear indépendant",
-    "label": "IDURAR — 01",
+    "label": "DJURDJURA 01",
     "title": "ROOTS NEVER FADE",
     "subtitle": "Culture. Identité. Style.",
     "tagline": "CULTURE. IDENTITÉ. STYLE.",
@@ -51,7 +51,7 @@
   },
   "featured": {
     "eyebrow": "Collection 01",
-    "label": "IDURAR — 01",
+    "label": "DJURDJURA 01",
     "title": "NÉE DANS LE DJURDJURA",
     "emptyTitle": "BIENTÔT DISPONIBLE",
     "emptyText": "Notre première collection se prépare. Inscrivez-vous à la newsletter pour être les premiers informés.",
@@ -80,7 +80,7 @@
     "marquee": "TILLASWEAR · ROOTS NEVER FADE · JURJURA · KABYLIE · ALGÉRIE",
     "location": "Alger, Algérie",
     "admin": "Espace administration",
-    "country": "DZD — Algérie ✦ 58 wilayas",
+    "country": "DA — Algérie",
     "whatsappMessage": "Bonjour TillasWear, je souhaite des informations.",
     "legal": "Informations légales"
   },
@@ -111,12 +111,12 @@
   "product": {
     "addToCart": "Ajouter au panier",
     "buyNow": "Commander maintenant",
-    "label": "IDURAR — 01",
+    "label": "DJURDJURA 01",
     "description": "Description",
     "features": "Détails",
     "delivery": "Livraison",
     "returns": "Retours",
-    "deliveryText": "Livraison à domicile ou en bureau de livraison dans les 58 wilayas. Gratuite dès 3 articles. Paiement à la livraison.",
+    "deliveryText": "Livraison à domicile ou en bureau de livraison dans toutes les wilayas. Gratuite dès 3 articles. Paiement à la livraison.",
     "returnText": "Échange possible sous 7 jours, article non porté et dans son emballage d'origine.",
     "sizes": "Taille",
     "colors": "Couleur",
@@ -139,7 +139,12 @@
     "close": "Fermer",
     "order": "Commander",
     "cod": "Payez uniquement à la réception",
-    "freeDelivery": "Livraison offerte dès 3 articles"
+    "freeDelivery": "Livraison offerte dès 3 articles",
+    "dtfLabel": "Finition",
+    "dtfWith": "Hoodie avec DTF",
+    "dtfWithout": "Hoodie sans DTF",
+    "dtfSupplement": "DTF (+{price})",
+    "dtfIncluded": "Inclus"
   },
   "cart": {
     "title": "PANIER",
@@ -302,7 +307,7 @@
     "valueBoxy": "BOXY OVERSIZED",
     "valueUnisex": "UNISEX",
     "valueShipping": "Livraison gratuite dès 3 articles",
-    "collectionEyebrow": "COLLECTION 01 — IDURAR",
+    "collectionEyebrow": "COLLECTION 01 — DJURDJURA",
     "collectionTitle": "LA COLLECTION",
     "storyEyebrow": "OUR STORY",
     "storyLine1": "Née dans les montagnes du Djurdjura.",

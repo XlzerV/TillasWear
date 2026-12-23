@@ -233,6 +233,27 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
         </FormSection>
 
         <FormSection
+          title="Option impression DTF"
+          description="Supplement appliqué quand le client choisit « Hoodie avec DTF ». Le prix de base du hoodie se modifie dans Produits."
+        >
+          <Field label="Supplément DTF (DA)" htmlFor="dtfFee">
+            <input
+              id="dtfFee"
+              name="dtfFee"
+              type="number"
+              min={0}
+              step={50}
+              required
+              defaultValue={settings.dtfFee}
+              className="admin-input"
+            />
+          </Field>
+          <p className="text-[10px] text-muted">
+            0 = l&apos;impression DTF est incluse sans supplément.
+          </p>
+        </FormSection>
+
+        <FormSection
           title="Tarifs de livraison par défaut"
           description="Utilisés pour les wilayas sans tarif spécifique."
         >

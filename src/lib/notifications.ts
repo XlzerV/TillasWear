@@ -13,15 +13,31 @@ type OrderNotification = {
   subtotal: number;
   deliveryFee: number;
   total: number;
-  items: { name: string; quantity: number; size: string; color: string; price: number }[];
+  items: {
+    name: string;
+    quantity: number;
+    size: string;
+    color: string;
+    dtf?: boolean;
+    price: number;
+  }[];
 };
+
+function escapeHtml(value: string | number) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 function orderText(order: OrderNotification) {
   const lines = order.items.map(
     (item) =>
       `• ${item.name} × ${item.quantity}${item.size ? ` — ${item.size}` : ""}${
         item.color ? ` / ${item.color}` : ""
-      } — ${formatPrice(item.price * item.quantity)}`,
+      }${item.dtf ? " / DTF" : ""} — ${formatPrice(item.price * item.quantity)}`,
   );
   return [
     `Nouvelle commande ${order.orderNumber}`,
@@ -55,20 +71,20 @@ async function sendEmail(settings: StoreSettings, order: OrderNotification) {
         <h1 style="font-size:28px;margin:8px 0 0;text-transform:uppercase">Nouvelle commande</h1>
       </div>
       <div style="padding:28px;border:1px solid #e5e0d6;border-top:0">
-        <p style="font-size:18px;margin:0 0 4px"><strong>${order.orderNumber}</strong></p>
+        <p style="font-size:18px;margin:0 0 4px"><strong>${escapeHtml(order.orderNumber)}</strong></p>
         <p style="color:#666;margin:0 0 20px">${new Date().toLocaleString("fr-FR")}</p>
         <h2 style="font-size:14px;text-transform:uppercase;letter-spacing:1px">Client</h2>
-        <p>${order.fullName}<br>${order.phone}<br>${order.wilayaName}, ${order.commune}<br>${order.address}<br>${
+        <p>${escapeHtml(order.fullName)}<br>${escapeHtml(order.phone)}<br>${escapeHtml(order.wilayaName)}, ${escapeHtml(order.commune)}<br>${escapeHtml(order.address)}<br>${
           order.deliveryType === "home" ? "À domicile" : "Bureau de livraison"
         }</p>
-        ${order.notes ? `<p><strong>Notes :</strong> ${order.notes}</p>` : ""}
+        ${order.notes ? `<p><strong>Notes :</strong> ${escapeHtml(order.notes)}</p>` : ""}
         <h2 style="font-size:14px;text-transform:uppercase;letter-spacing:1px">Articles</h2>
         <ul style="padding-left:18px">${order.items
           .map(
             (item) =>
-              `<li>${item.name} × ${item.quantity} ${item.size ? `(${item.size})` : ""} ${
-                item.color ? `— ${item.color}` : ""
-              } : ${formatPrice(item.price * item.quantity)}</li>`,
+              `<li>${escapeHtml(item.name)} × ${escapeHtml(item.quantity)} ${item.size ? `(${escapeHtml(item.size)})` : ""} ${
+                item.color ? `— ${escapeHtml(item.color)}` : ""
+              }${item.dtf ? " — DTF" : ""} : ${formatPrice(item.price * item.quantity)}</li>`,
           )
           .join("")}</ul>
         <hr style="border:0;border-top:1px solid #e5e0d6;margin:20px 0">

@@ -2,6 +2,7 @@ import type { Collection, Order, OrderItem, Product } from "@prisma/client";
 import { prisma } from "./prisma";
 import { getSettings, type StoreSettings } from "./settings";
 import { parseJsonArray } from "./utils";
+import { wilayas } from "./algeria";
 
 export type StoreProduct = Product & {
   imagesList: string[];
@@ -64,8 +65,8 @@ export async function getStoreProducts(options?: {
     return options?.size
       ? serialized.filter((product) => product.sizesList.includes(options.size!))
       : serialized;
-  } catch (error) {
-    console.error("Unable to load products", error);
+  } catch {
+    console.warn("Products unavailable");
     return [];
   }
 }
@@ -76,8 +77,8 @@ export async function getProductBySlug(slug: string): Promise<StoreProduct | nul
       where: { slug, visible: true },
     });
     return product ? serializeProduct(product) : null;
-  } catch (error) {
-    console.error("Unable to load product", error);
+  } catch {
+    console.warn("Product unavailable");
     return null;
   }
 }
@@ -141,13 +142,13 @@ export async function getDeliveryFees(settings?: StoreSettings) {
 
   try {
     rows = await prisma.deliveryFee.findMany({ orderBy: { wilayaCode: "asc" } });
-  } catch (error) {
-    console.error("Unable to load delivery fees", error);
+  } catch {
+    console.warn("Delivery fees unavailable");
   }
 
   const map = new Map(rows.map((row) => [row.wilayaCode, row]));
-  return Array.from({ length: 58 }, (_, index) => {
-    const code = index + 1;
+  return wilayas.map((wilaya) => {
+    const code = wilaya.code;
     const row = map.get(code);
     return {
       wilayaCode: code,
@@ -164,8 +165,8 @@ export async function getOrderByNumber(orderNumber: string): Promise<StoreOrder 
       where: { orderNumber },
       include: { items: true },
     });
-  } catch (error) {
-    console.error("Unable to load order", error);
+  } catch {
+    console.warn("Order unavailable");
     return null;
   }
 }

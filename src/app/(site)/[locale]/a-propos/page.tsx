@@ -2,13 +2,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { brand } from "@/brand.config";
+import { brand } from "@/config/brand";
 import { getSettings } from "@/lib/settings";
 import { whatsappUrl } from "@/lib/utils";
 import { WhatsAppIcon } from "@/components/site/social-icons";
-import { GoldDivider } from "@/components/brand/gold-divider";
-import posterTillas from "@/public/brand/poster-tillas.jpg";
-import posterIdurar from "@/public/brand/poster-idurar.jpg";
+import { TwoToneBar } from "@/components/ui/two-tone-bar";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -55,16 +53,15 @@ export default async function AboutPage({ params }: Props) {
         <p className="mt-7 max-w-4xl text-[clamp(1.1rem,2.3vw,1.9rem)] font-light uppercase leading-[1.25] tracking-[0.04em] text-cream/85">
           {t("intro")}
         </p>
-        <GoldDivider className="mt-7 max-w-md" />
+        <TwoToneBar className="mt-7 max-w-md" />
       </section>
 
       <section className="container-wide mt-12 grid gap-3 md:grid-cols-12 md:items-stretch">
         <div className="image-zoom relative aspect-[4/5] overflow-hidden border border-line bg-surface md:col-span-7 md:aspect-auto md:min-h-[620px]">
           <Image
-            src={posterTillas}
-            alt={`${brand.name} — ${brand.slogan}`}
+            src={brand.assets.heroBg}
+            alt={`${brand.name} — ${brand.drop}`}
             fill
-            placeholder="blur"
             sizes="(max-width: 768px) 100vw, 58vw"
             className="object-cover object-center"
           />
@@ -80,7 +77,7 @@ export default async function AboutPage({ params }: Props) {
             <h2 className="display mt-5 text-[clamp(1.8rem,3.4vw,3rem)] text-cream">
               {t("storyTitle")}
             </h2>
-            <GoldDivider className="mt-5 max-w-[12rem]" />
+            <TwoToneBar className="mt-5 max-w-[12rem]" />
             <p className="mt-6 text-[13px] leading-relaxed text-cream/65">
               {t("storyP1")}
             </p>
@@ -92,7 +89,7 @@ export default async function AboutPage({ params }: Props) {
             <span className="brand-latin text-[7px] text-muted">
               {brand.name} — {t("since")}
             </span>
-            <span className="size-[5px] rotate-45 bg-highlight" aria-hidden="true" />
+            <span className="size-[5px] rotate-45 bg-gold" aria-hidden="true" />
           </div>
         </div>
       </section>
@@ -119,14 +116,13 @@ export default async function AboutPage({ params }: Props) {
         </div>
       </section>
 
-      <section className="container-wide mt-16 lg:mt-24">
+      <section id="contact" className="container-wide mt-16 scroll-mt-24 lg:mt-24">
         <div className="grid gap-3 lg:grid-cols-12">
           <div className="image-zoom relative aspect-[5/4] overflow-hidden border border-line bg-surface lg:col-span-5">
             <Image
-              src={posterIdurar}
+              src={brand.assets.hoodieBlackGreenYellow}
               alt={`${brand.name} — ${brand.collection}`}
               fill
-              placeholder="blur"
               sizes="(max-width: 1024px) 100vw, 40vw"
               className="object-cover object-center"
             />
@@ -141,7 +137,7 @@ export default async function AboutPage({ params }: Props) {
             <h2 className="display mt-4 text-[clamp(2rem,5vw,4.5rem)] text-cream">
               {t("contactTitle")}
             </h2>
-            <GoldDivider className="mt-5 max-w-xs" />
+            <TwoToneBar className="mt-5 max-w-xs" />
             <p className="mt-4 max-w-lg text-sm leading-relaxed text-muted">
               {t("contactText")}
             </p>
@@ -213,17 +209,29 @@ export default async function AboutPage({ params }: Props) {
       </section>
 
       <section className="container-wide mt-16 lg:mt-24">
-        <div className="grid gap-10 border-t border-line pt-8 lg:grid-cols-2 lg:gap-16">
-          <article>
+        <div className="grid gap-10 border-t border-line pt-8 lg:grid-cols-3 lg:gap-12">
+          <article id="privacy" className="scroll-mt-24">
             <h2 className="display text-xl text-cream">{t("privacyTitle")}</h2>
             <p className="mt-4 text-[13px] leading-relaxed text-muted">
               {t("privacyText")}
             </p>
           </article>
-          <article>
+          <article id="terms" className="scroll-mt-24">
             <h2 className="display text-xl text-cream">{t("termsTitle")}</h2>
             <p className="mt-4 text-[13px] leading-relaxed text-muted">
               {t("termsText")}
+            </p>
+          </article>
+          <article id="returns" className="scroll-mt-24">
+            <h2 className="display text-xl text-cream">
+              {locale === "ar" ? "الاستبدال والإرجاع" : locale === "en" ? "Returns & exchanges" : "Retours & échanges"}
+            </h2>
+            <p className="mt-4 text-[13px] leading-relaxed text-muted">
+              {locale === "ar"
+                ? "يمكن طلب الاستبدال أو الإرجاع خلال 7 أيام من الاستلام، بشرط أن تكون القطعة غير مستعملة وبحالتها الأصلية. تواصل معنا عبر واتساب أو البريد الإلكتروني."
+                : locale === "en"
+                  ? "Exchanges or returns are accepted within 7 days of delivery, provided the item is unworn and in its original condition. Contact us via WhatsApp or email."
+                  : "Les échanges ou retours sont acceptés sous 7 jours après réception, à condition que la pièce soit non portée et dans son état d'origine. Contactez-nous via WhatsApp ou email."}
             </p>
           </article>
         </div>

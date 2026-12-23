@@ -1,6 +1,6 @@
 /**
- * TILLASWEAR — single source of truth for brand identity.
- * All copy, marks, palette and media paths live here.
+ * TILLASWEAR — single source of truth for brand identity, drop and products.
+ * One drop: DJURDJURA 01. Two hoodies: Black-Gold and Black-Green-Yellow.
  */
 export const brand = {
   name: "TILLASWEAR",
@@ -8,19 +8,26 @@ export const brand = {
   heroWordmark: "TILLAS",
   slogan: "ROOTS NEVER FADE",
   origin: "DJURDJURA · KABYLIE · ALGÉRIE",
-  /** @deprecated legacy aliases used by pre-rebuild pages */
+  drop: "DJURDJURA 01",
+  tagline: "Culture. Identité. Style.",
+  domain: "https://tillaswearstore.vercel.app",
+  founded: "2025",
+  city: "Alger",
+  country: "Algérie",
+  countryAr: "الجزائر",
+  /** @deprecated legacy alias */
+  collection: "DJURDJURA 01",
+  /** @deprecated legacy alias */
   wordmark: "TILLAS",
-  collection: "IDURAR — 01",
-  country: "DZ",
   currency: "DA",
   currencyCode: "DZD",
+  price: 6500,
   freeShippingThreshold: 3,
   description:
     "Premium Kabyle-heritage streetwear. 100% premium cotton, 340 GSM heavyweight fleece, boxy oversized fit.",
   email: "tillaswear@gmail.com",
   phone: "+213783252230",
   whatsappNumber: "213783252230",
-  domain: "https://tillaswearstore.vercel.app",
   socials: {
     instagram: "https://instagram.com/tillaswear",
     tiktok: "https://tiktok.com/@tillaswear",
@@ -40,17 +47,17 @@ export const brand = {
     favicon: "/brand/favicon-32.png",
     icon192: "/brand/icon-192.png",
     appleIcon: "/brand/apple-touch-icon.png",
-    og: "/brand/og.jpg",
+    og: "/brand/hero-bg.jpg",
     heroBg: "/brand/hero-bg.jpg",
     mountains: "/brand/mountains.jpg",
-    hoodieFront: "/brand/poster-tillas.jpg",
-    hoodieBack: "/brand/hoodie-back.jpg",
+    story: "/brand/mountains.jpg",
+    kabylie: "/brand/hero-bg.jpg",
+    /** @deprecated legacy aliases */
+    hero: "/brand/hero-bg.jpg",
+    poster: "/brand/hero-bg.jpg",
+    product: "/brand/hoodie-black-gold.jpg",
     hoodieBlackGold: "/brand/hoodie-black-gold.jpg",
     hoodieBlackGreenYellow: "/brand/hoodie-black-green-yellow.jpg",
-    posterIdurar: "/brand/poster-idurar.jpg",
-    posterTillas: "/brand/poster-tillas.jpg",
-    story: "/images/about.jpg",
-    kabylie: "/images/hero-2.jpg",
   },
 } as const;
 
@@ -71,6 +78,7 @@ export type ColorwayKey = "black-green-yellow" | "black-gold";
 
 export type HeroColorway = {
   id: ColorwayKey;
+  slug: string;
   name: string;
   nameAr: string;
   swatch: { primary: string; secondary: string; label: string };
@@ -78,10 +86,11 @@ export type HeroColorway = {
   back: string;
 };
 
-/** The two official hoodie colorways. */
+/** The two official hoodies of drop DJURDJURA 01. */
 export const heroColorways: HeroColorway[] = [
   {
     id: "black-green-yellow",
+    slug: "hoodie-black-green-yellow",
     name: "Black-Green-Yellow",
     nameAr: "أسود-أخضر-أصفر",
     swatch: { primary: palette.forest, secondary: palette.gold, label: "Black-Green-Yellow" },
@@ -90,6 +99,7 @@ export const heroColorways: HeroColorway[] = [
   },
   {
     id: "black-gold",
+    slug: "hoodie-black-gold",
     name: "Black-Gold",
     nameAr: "أسود-ذهبي",
     swatch: { primary: palette.obsidian, secondary: palette.gold, label: "Black-Gold" },
@@ -98,7 +108,16 @@ export const heroColorways: HeroColorway[] = [
   },
 ];
 
-/** Default DTF print supplement in DA; editable by the owner in /admin. */
+export const dropProducts = heroColorways.map((colorway) => ({
+  slug: colorway.slug,
+  name: `Hoodie TILLAS — ${colorway.name}`,
+  nameAr: `هودي تيلاس — ${colorway.nameAr}`,
+  colorway: colorway.name,
+  image: colorway.front,
+  price: brand.price,
+}));
+
+/** Default DTF print supplement in DA; editable by the owner in /admin/parametres. */
 export const defaultDtfFee = 500;
 
 export const hoodieSpecs =

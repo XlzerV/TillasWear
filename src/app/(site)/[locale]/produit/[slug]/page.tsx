@@ -59,7 +59,7 @@ export default async function ProductPage({ params }: Props) {
   const related = await getRelatedProducts(product);
   const name = productName(product, locale);
   const description = productDescription(product, locale);
-  const currency = "DZD";
+  const currency = "DA";
   const siteUrl = getSiteUrl();
 
   const jsonLd = {
@@ -128,7 +128,7 @@ export default async function ProductPage({ params }: Props) {
     <div className="container-wide pb-28 pt-7 sm:pt-10 lg:pb-28">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <nav
         aria-label={tn("breadcrumb")}
@@ -176,6 +176,11 @@ export default async function ProductPage({ params }: Props) {
                 </p>
               )}
             </div>
+            {settings.dtfFee > 0 && (
+              <p className="mt-1 text-[10px] uppercase tracking-[0.12em] text-muted">
+                {t("dtfSupplement", { price: formatPrice(settings.dtfFee, currency) })}
+              </p>
+            )}
 
             <p
               className={`mt-1.5 text-[9px] uppercase tracking-[0.16em] ${
@@ -187,7 +192,7 @@ export default async function ProductPage({ params }: Props) {
                 : t("outOfStock")}
             </p>
 
-            <AddToCart product={product} />
+            <AddToCart product={product} dtfFee={settings.dtfFee} />
 
             <ProductAccordions items={accordions} />
 

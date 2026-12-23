@@ -422,6 +422,7 @@ const settingsSchema = z.object({
   metaDescription: z.string().trim().max(400),
   defaultHomeFee: z.coerce.number().int().min(0).max(100000),
   defaultDeskFee: z.coerce.number().int().min(0).max(100000),
+  dtfFee: z.coerce.number().int().min(0).max(100000),
 });
 
 export async function saveSettings(

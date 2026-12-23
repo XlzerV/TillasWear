@@ -9,21 +9,30 @@ import { productName } from "@/lib/localize";
 import type { StoreProduct } from "@/lib/store";
 import { cn, formatPrice } from "@/lib/utils";
 
-export function AddToCart({ product }: { product: StoreProduct }) {
+export function AddToCart({
+  product,
+  dtfFee = 500,
+}: {
+  product: StoreProduct;
+  dtfFee?: number;
+}) {
   const t = useTranslations("product");
   const tc = useTranslations("cart");
   const locale = useLocale();
   const router = useRouter();
   const { addItem } = useCart();
-  const currency = "DZD";
+  const currency = "DA";
   const name = productName(product, locale);
 
   const [size, setSize] = useState(product.sizesList.length === 1 ? product.sizesList[0] : "");
   const [color, setColor] = useState(
     product.colorsList.length === 1 ? product.colorsList[0] : "",
   );
+  const [dtf, setDtf] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const [error, setError] = useState("");
+
+  const unitPrice = product.price + (dtf ? dtfFee : 0);
 
   const soldOut = product.stock <= 0;
 
@@ -48,9 +57,11 @@ export function AddToCart({ product }: { product: StoreProduct }) {
       slug: product.slug,
       name,
       price: product.price,
+      unitPrice,
       image: product.imagesList[0] ?? "",
       size,
       color,
+      dtf,
       quantity,
       stock: product.stock,
     });
@@ -133,6 +144,37 @@ export function AddToCart({ product }: { product: StoreProduct }) {
           </fieldset>
         )}
 
+        <fieldset id="dtf-selector">
+          <legend className="label">{t("dtfLabel")}</legend>
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            {[
+              { value: true, label: t("dtfWith"), hint: dtfFee > 0 ? t("dtfSupplement", { price: formatPrice(dtfFee, currency) }) : t("dtfIncluded") },
+              { value: false, label: t("dtfWithout"), hint: formatPrice(product.price, currency) },
+            ].map((option) => {
+              const active = dtf === option.value;
+              return (
+                <button
+                  key={String(option.value)}
+                  type="button"
+                  onClick={() => setDtf(option.value)}
+                  aria-pressed={active}
+                  className={cn(
+                    "flex flex-col items-start gap-1 rounded-lg border px-3 py-2.5 text-start transition-colors duration-300",
+                    active
+                      ? "border-accent bg-white/10 text-cream"
+                      : "border-line text-cream/70 hover:border-cream/50 hover:text-cream",
+                  )}
+                >
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.06em]">
+                    {option.label}
+                  </span>
+                  <span className="text-[10px] text-muted">{option.hint}</span>
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+
         <div>
           <p className="label">{t("quantity")}</p>
           <div className="flex w-fit items-center border border-line">
@@ -202,7 +244,7 @@ export function AddToCart({ product }: { product: StoreProduct }) {
               <p className="text-[10px] font-medium uppercase tracking-[0.08em]">
                 {t("deliveryInfo")}
               </p>
-              <p className="mt-0.5 text-[10px] text-muted">58 wilayas</p>
+              <p className="mt-0.5 text-[10px] text-muted">toutes les wilayas</p>
             </div>
           </div>
           <div className="flex items-start gap-2">
@@ -231,7 +273,7 @@ export function AddToCart({ product }: { product: StoreProduct }) {
             </p>
           </div>
           <p className="ms-auto hidden shrink-0 text-[11px] text-cream/80 sm:block">
-            {formatPrice(product.price, currency)}
+            {formatPrice(unitPrice, currency)}
           </p>
           <button
             type="button"

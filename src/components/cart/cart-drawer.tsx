@@ -12,7 +12,7 @@ export function CartDrawer({ freeShippingThreshold = 3 }: { freeShippingThreshol
   const t = useTranslations("cart");
   const tn = useTranslations("nav");
   const locale = useLocale();
-  const currency = "DZD";
+  const currency = "DA";
   const {
     items,
     count,
@@ -135,6 +135,7 @@ export function CartDrawer({ freeShippingThreshold = 3 }: { freeShippingThreshol
                     </div>
                     <p className="mt-1 text-[10px] uppercase tracking-[0.08em] text-muted">
                       {[item.size, item.color].filter(Boolean).join(" / ")}
+                      {item.dtf ? " · DTF" : ""}
                     </p>
                     <div className="mt-auto flex items-end justify-between pt-3">
                       <div className="flex items-center border border-line">
@@ -161,7 +162,7 @@ export function CartDrawer({ freeShippingThreshold = 3 }: { freeShippingThreshol
                         </button>
                       </div>
                       <p className="text-[12px] font-semibold">
-                        {formatPrice(item.price * item.quantity, currency)}
+                        {formatPrice((item.unitPrice ?? item.price) * item.quantity, currency)}
                       </p>
                     </div>
                   </div>

@@ -17,6 +17,7 @@ export const cartItemSchema = z.object({
   quantity: z.coerce.number().int().min(1).max(20),
   size: z.string().trim().max(30).default(""),
   color: z.string().trim().max(50).default(""),
+  dtf: z.boolean().default(false),
 });
 
 export const checkoutSchema = z.object({
@@ -36,7 +37,7 @@ export const checkoutSchema = z.object({
     .union([z.string().trim().email("Email invalide"), z.literal("")])
     .optional()
     .default(""),
-  wilayaCode: z.coerce.number().int().min(1).max(58),
+  wilayaCode: z.coerce.number().int().min(1).max(200),
   commune: z.string().trim().min(1, "Commune requise").max(120),
   address: z
     .string()

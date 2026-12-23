@@ -7,10 +7,8 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: process.cwd(),
   images: {
     formats: ["image/avif", "image/webp"],
-    remotePatterns: [
-      { protocol: "https", hostname: "**" },
-      { protocol: "http", hostname: "**" },
-    ],
+    qualities: [75, 85],
+    remotePatterns: [{ protocol: "https", hostname: "tillaswearstore.vercel.app" }],
   },
   poweredByHeader: false,
   compress: true,

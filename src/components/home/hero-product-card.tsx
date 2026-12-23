@@ -27,7 +27,7 @@ export function HeroProductCard({ initialIndex = 0 }: { initialIndex?: number })
           </p>
         </div>
         <Link
-          href="/produit/hoodie-tillas"
+          href={`/produit/${colorway.slug}`}
           aria-label={`${brand.heroWordmark} — ${colorway.name}`}
           className="grid size-8 place-items-center rounded-lg bg-obsidian/5 text-obsidian/70 transition-colors hover:bg-obsidian hover:text-white"
         >

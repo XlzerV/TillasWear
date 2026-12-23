@@ -28,6 +28,7 @@ export default async function CheckoutPage({ params }: Props) {
       wilayas={wilayas}
       deliveryFees={fees}
       freeShippingThreshold={settings.freeShippingThreshold}
+      dtfFee={settings.dtfFee}
     />
   );
 }

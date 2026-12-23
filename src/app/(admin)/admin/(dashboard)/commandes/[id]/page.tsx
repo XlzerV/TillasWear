@@ -119,7 +119,7 @@ export default async function AdminOrderDetailPage({ params, searchParams }: Pro
                   <div className="min-w-0 flex-1">
                     <p className="text-[12px] font-medium">{item.name}</p>
                     <p className="mt-0.5 text-[10px] text-muted">
-                      {[item.size, item.color].filter(Boolean).join(" · ") ||
+                      {[item.size, item.color, item.dtf ? "DTF" : ""].filter(Boolean).join(" · ") ||
                         "Taille unique"}
                     </p>
                     <p className="mt-1 text-[10px] text-muted">

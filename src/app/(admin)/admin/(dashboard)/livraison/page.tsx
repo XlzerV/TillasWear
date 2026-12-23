@@ -34,7 +34,7 @@ export default async function AdminDeliveryPage({ searchParams }: Props) {
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-cream-deep/30 px-4 py-3">
             <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">
               <Truck className="size-3.5" />
-              58 wilayas
+              {fees.length} wilayas
             </p>
             <p className="text-[10px] text-muted">
               Montants en dinars algériens (DA).

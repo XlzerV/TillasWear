@@ -22,6 +22,7 @@ export type StoreSettings = {
   metaDescription: string;
   defaultHomeFee: number;
   defaultDeskFee: number;
+  dtfFee: number;
   updatedAt?: Date;
 };
 
@@ -48,6 +49,7 @@ export const DEFAULT_SETTINGS: StoreSettings = {
     "Streetwear algérien inspiré de notre culture et de notre identité. Livraison partout en Algérie, paiement à la livraison.",
   defaultHomeFee: 700,
   defaultDeskFee: 450,
+  dtfFee: 500,
 };
 
 export async function getSettings(): Promise<StoreSettings> {

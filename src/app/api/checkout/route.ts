@@ -119,10 +119,14 @@ export async function POST(request: Request) {
   }
 
   const itemsCount = data.items.reduce((sum, item) => sum + item.quantity, 0);
-  const subtotal = data.items.reduce((sum, item) => {
+  const lineUnitPrice = (item: (typeof data.items)[number]) => {
     const product = productMap.get(item.productId)!;
-    return sum + product.price * item.quantity;
-  }, 0);
+    return product.price + (item.dtf ? settings.dtfFee : 0);
+  };
+  const subtotal = data.items.reduce(
+    (sum, item) => sum + lineUnitPrice(item) * item.quantity,
+    0,
+  );
 
   const baseDeliveryFee =
     data.deliveryType === "home"
@@ -170,10 +174,12 @@ export async function POST(request: Request) {
                 name: product.name,
                 slug: product.slug,
                 image: parseJsonArray(product.images)[0] || "",
-                price: product.price,
+                price: lineUnitPrice(item),
                 quantity: item.quantity,
                 size: item.size,
                 color: item.color,
+                dtf: item.dtf,
+                dtfFee: item.dtf ? settings.dtfFee : 0,
               };
             }),
           },
@@ -199,6 +205,7 @@ export async function POST(request: Request) {
         quantity: item.quantity,
         size: item.size,
         color: item.color,
+        dtf: item.dtf,
         price: item.price,
       })),
     });

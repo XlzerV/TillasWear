@@ -17,7 +17,7 @@
     "algeria": "Algeria",
     "location": "Algiers — Algeria",
     "slogan": "ROOTS NEVER FADE",
-    "collection": "IDURAR — 01"
+    "collection": "DJURDJURA 01"
   },
   "announcement": {
     "label": "Announcement",
@@ -25,7 +25,7 @@
   },
   "hero": {
     "eyebrow": "Heritage — Independent streetwear",
-    "label": "IDURAR — 01",
+    "label": "DJURDJURA 01",
     "title": "ROOTS NEVER FADE",
     "subtitle": "Culture. Identity. Style.",
     "tagline": "CULTURE. IDENTITY. STYLE.",
@@ -51,7 +51,7 @@
   },
   "featured": {
     "eyebrow": "Collection 01",
-    "label": "IDURAR — 01",
+    "label": "DJURDJURA 01",
     "title": "BORN IN THE DJURDJURA",
     "emptyTitle": "COMING SOON",
     "emptyText": "Our first collection is on its way. Subscribe to be the first to know.",
@@ -81,7 +81,7 @@
     "marquee": "TILLASWEAR · ROOTS NEVER FADE · DJURDJURA · KABYLIE · ALGÉRIE",
     "location": "Algiers, Algeria",
     "admin": "Admin area",
-    "country": "DZD — Algeria ✦ 58 wilayas",
+    "country": "DA — Algeria",
     "whatsappMessage": "Hello TillasWear, I would like some information."
   },
   "shop": {
@@ -111,12 +111,12 @@
   "product": {
     "addToCart": "Add to cart",
     "buyNow": "Buy now",
-    "label": "IDURAR — 01",
+    "label": "DJURDJURA 01",
     "description": "Description",
     "features": "Details",
     "delivery": "Delivery",
     "returns": "Returns",
-    "deliveryText": "Home delivery or pickup point across 58 wilayas. Free from 3 items. Cash on delivery.",
+    "deliveryText": "Home delivery or pickup point across all wilayas. Free from 3 items. Cash on delivery.",
     "returnText": "Exchange within 7 days, unworn and in original packaging.",
     "sizes": "Size",
     "colors": "Color",
@@ -139,7 +139,12 @@
     "close": "Close",
     "order": "Order",
     "cod": "Pay only on delivery",
-    "freeDelivery": "Free shipping from 3 items"
+    "freeDelivery": "Free shipping from 3 items",
+    "dtfLabel": "Finish",
+    "dtfWith": "Hoodie with DTF",
+    "dtfWithout": "Hoodie without DTF",
+    "dtfSupplement": "DTF (+{price})",
+    "dtfIncluded": "Included"
   },
   "cart": {
     "title": "CART",
@@ -302,7 +307,7 @@
     "valueBoxy": "BOXY OVERSIZED",
     "valueUnisex": "UNISEX",
     "valueShipping": "Free shipping from 3 items",
-    "collectionEyebrow": "COLLECTION 01 — IDURAR",
+    "collectionEyebrow": "COLLECTION 01 — DJURDJURA",
     "collectionTitle": "THE COLLECTION",
     "storyEyebrow": "OUR STORY",
     "storyLine1": "Born in the Djurdjura mountains.",

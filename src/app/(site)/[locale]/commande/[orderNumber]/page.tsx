@@ -9,7 +9,10 @@ import { formatDate, formatPrice, whatsappUrl } from "@/lib/utils";
 import { WhatsAppIcon } from "@/components/site/social-icons";
 import OrderNotFound from "./not-found";
 
-type Props = { params: Promise<{ locale: string; orderNumber: string }> };
+type Props = {
+  params: Promise<{ locale: string; orderNumber: string }>;
+  searchParams: Promise<{ phone?: string }>;
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -20,15 +23,29 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function OrderPage({ params }: Props) {
+function normalizePhone(value: string) {
+  const digits = value.replace(/\D/g, "");
+  return digits.startsWith("213") ? `0${digits.slice(3)}` : digits;
+}
+
+export default async function OrderPage({ params, searchParams }: Props) {
   const { locale, orderNumber } = await params;
+  const { phone } = await searchParams;
   setRequestLocale(locale);
   const order = await getOrderByNumber(orderNumber);
   const t = await getTranslations("order");
   const settings = await getSettings();
-  const currency = "DZD";
+  const currency = "DA";
 
-  if (!order) return <OrderNotFound />;
+  // Order details require the phone used at checkout (tracking code + phone match).
+  if (
+    !order ||
+    !phone ||
+    normalizePhone(phone) !== normalizePhone(order.phone) ||
+    normalizePhone(order.phone).length !== 10
+  ) {
+    return <OrderNotFound />;
+  }
 
   const statusKey = `status${order.status.charAt(0).toUpperCase()}${order.status.slice(1)}`;
   const statusLabel = t(statusKey as "statusNew");
@@ -95,7 +112,7 @@ export default async function OrderPage({ params }: Props) {
                   <div className="min-w-0 flex-1">
                     <p className="text-[11px] font-semibold uppercase">{item.name}</p>
                     <p className="mt-0.5 text-[9px] uppercase tracking-[0.08em] text-muted">
-                      {[item.size, item.color].filter(Boolean).join(" / ")} × {item.quantity}
+                      {[item.size, item.color, item.dtf ? "DTF" : ""].filter(Boolean).join(" / ")} × {item.quantity}
                     </p>
                   </div>
                   <p className="text-[11px] font-medium">

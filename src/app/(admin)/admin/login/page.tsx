@@ -12,8 +12,8 @@ export default async function AdminLoginPage() {
     <div className="grid min-h-screen lg:grid-cols-2">
       <div className="relative hidden overflow-hidden bg-ink lg:block">
         <Image
-          src="/images/hero-2.jpg"
-          alt="TillasWear"
+          src="/brand/hero-bg.jpg"
+          alt="TILLASWEAR"
           fill
           priority
           className="object-cover opacity-60"
@@ -24,7 +24,7 @@ export default async function AdminLoginPage() {
             Espace privé
           </p>
           <p className="mt-4 font-display text-5xl uppercase leading-none tracking-tight">
-            TILLIS
+            TILLAS
             <br />
             WEAR
           </p>

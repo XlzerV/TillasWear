@@ -1,2 +1,2 @@
-// Legacy compatibility shim — new code imports from "@/config/brand".
+/** Legacy import path kept for compatibility — use @/config/brand instead. */
 export { brand } from "@/config/brand";

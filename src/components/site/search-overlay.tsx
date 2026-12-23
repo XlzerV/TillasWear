@@ -9,7 +9,7 @@ import { brand } from "@/config/brand";
 
 const QUICK_LINKS = [
   { href: "/boutique", key: "products" },
-  { href: "/boutique?collection=idurar", key: "collection" },
+  { href: "/boutique", key: "collection" },
   { href: "/a-propos", key: "ourStory" },
   { href: "/kabylie", key: "kabylie" },
 ] as const;
@@ -107,24 +107,28 @@ export function SearchOverlay({
           </div>
 
           {productMatches && (
-            <Link
-              href="/produit/hoodie-tillas"
-              onClick={onClose}
-              className="group mb-4 flex items-center gap-4 rounded-xl bg-white p-3 text-obsidian transition-transform duration-300 hover:-translate-y-1"
-            >
-              <div className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-slate-800">
-                <img
-                  src={brand.assets.hoodieBlackGold}
-                  alt="Hoodie TILLAS — Black-Gold"
-                  className="size-full object-cover"
-                />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="display text-base">TILLAS</p>
-                <p className="text-xs text-obsidian/65">Hoodie TILLAS · 6 500 DA</p>
-              </div>
-              <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
-            </Link>
+            <div className="mb-4 grid gap-3 sm:grid-cols-2">
+              {[
+                { href: "/produit/hoodie-black-green-yellow", image: brand.assets.hoodieBlackGreenYellow, name: "Black-Green-Yellow" },
+                { href: "/produit/hoodie-black-gold", image: brand.assets.hoodieBlackGold, name: "Black-Gold" },
+              ].map((p) => (
+                <Link
+                  key={p.href}
+                  href={p.href}
+                  onClick={onClose}
+                  className="group flex items-center gap-3 rounded-xl bg-white p-3 text-obsidian transition-transform duration-300 hover:-translate-y-1"
+                >
+                  <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-slate-800">
+                    <img src={p.image} alt={`Hoodie TILLAS — ${p.name}`} className="size-full object-cover" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="display text-sm">TILLAS</p>
+                    <p className="text-[10px] text-obsidian/65">{p.name}</p>
+                  </div>
+                  <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+                </Link>
+              ))}
+            </div>
           )}
 
           <ul className="space-y-1">

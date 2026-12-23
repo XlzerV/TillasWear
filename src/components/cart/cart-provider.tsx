@@ -18,14 +18,20 @@ export type CartItem = {
   slug: string;
   name: string;
   price: number;
+  /** Full unit price including the DTF supplement when selected. */
+  unitPrice: number;
   image: string;
   size: string;
   color: string;
+  dtf: boolean;
   quantity: number;
   stock: number;
 };
 
-type AddItemInput = Omit<CartItem, "key">;
+type AddItemInput = Omit<CartItem, "key" | "unitPrice" | "price"> & {
+  price: number;
+  unitPrice?: number;
+};
 
 type CartContextValue = {
   items: CartItem[];
@@ -36,6 +42,7 @@ type CartContextValue = {
   openCart: () => void;
   closeCart: () => void;
   addItem: (item: AddItemInput) => void;
+  setItemDtf: (key: string, dtf: boolean, dtfFee: number) => void;
   updateQuantity: (key: string, quantity: number) => void;
   removeItem: (key: string) => void;
   clearCart: () => void;
@@ -43,10 +50,10 @@ type CartContextValue = {
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
-const STORAGE_KEY = "tw-cart-v1";
+const STORAGE_KEY = "tw-cart-v2";
 
-function itemKey(item: Pick<CartItem, "productId" | "size" | "color">) {
-  return `${item.productId}::${item.size}::${item.color}`;
+function itemKey(item: Pick<CartItem, "productId" | "size" | "color" | "dtf">) {
+  return `${item.productId}::${item.size}::${item.color}::${item.dtf ? "dtf" : "plain"}`;
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
@@ -72,7 +79,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
                   typeof item.price === "number" &&
                   typeof item.quantity === "number",
               )
-              .map((item) => ({ ...item, key: itemKey(item) })),
+              .map((item) => ({
+                ...item,
+                dtf: Boolean(item.dtf),
+                price: item.price,
+                unitPrice:
+                  typeof item.unitPrice === "number" ? item.unitPrice : item.price,
+                key: itemKey({ ...item, dtf: Boolean(item.dtf) }),
+              })),
           );
         }
       }
@@ -117,7 +131,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const addItem = useCallback(
     (incoming: AddItemInput) => {
-      const key = itemKey(incoming);
+      const dtf = Boolean(incoming.dtf);
+      const key = itemKey({ ...incoming, dtf });
+      const unitPrice = incoming.unitPrice ?? incoming.price;
       setItems((current) => {
         const existing = current.find((item) => item.key === key);
         if (existing) {
@@ -133,9 +149,37 @@ export function CartProvider({ children }: { children: ReactNode }) {
               : item,
           );
         }
-        return [...current, { ...incoming, key }];
+        return [...current, { ...incoming, dtf, unitPrice, key }];
       });
       setIsOpen(true);
+    },
+    [],
+  );
+
+  const setItemDtf = useCallback(
+    (key: string, dtf: boolean, dtfFee: number) => {
+      setItems((current) => {
+        const item = current.find((entry) => entry.key === key);
+        if (!item || item.dtf === dtf) return current;
+        const nextKey = itemKey({ ...item, dtf });
+        const nextUnitPrice = item.price + (dtf ? dtfFee : 0);
+        const others = current.filter((entry) => entry.key !== key);
+        const existing = others.find((entry) => entry.key === nextKey);
+        if (existing) {
+          return others.map((entry) =>
+            entry.key === nextKey
+              ? {
+                  ...entry,
+                  quantity: Math.min(
+                    entry.stock > 0 ? entry.stock : 99,
+                    entry.quantity + item.quantity,
+                  ),
+                }
+              : entry,
+          );
+        }
+        return [...others, { ...item, dtf, unitPrice: nextUnitPrice, key: nextKey }];
+      });
     },
     [],
   );
@@ -167,7 +211,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [items],
   );
   const subtotal = useMemo(
-    () => items.reduce((sum, item) => sum + item.price * item.quantity, 0),
+    () =>
+      items.reduce(
+        (sum, item) => sum + (item.unitPrice ?? item.price) * item.quantity,
+        0,
+      ),
     [items],
   );
 
@@ -181,6 +229,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       openCart,
       closeCart,
       addItem,
+      setItemDtf,
       updateQuantity,
       removeItem,
       clearCart,
@@ -195,6 +244,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       openCart,
       closeCart,
       addItem,
+      setItemDtf,
       updateQuantity,
       removeItem,
       clearCart,

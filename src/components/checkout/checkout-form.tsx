@@ -27,17 +27,20 @@ export function CheckoutForm({
   wilayas,
   deliveryFees,
   freeShippingThreshold,
+  dtfFee = 500,
 }: {
   wilayas: WilayaOption[];
   deliveryFees: DeliveryFee[];
   freeShippingThreshold: number;
+  dtfFee?: number;
 }) {
   const t = useTranslations("checkout");
   const tc = useTranslations("cart");
+  const tp = useTranslations("product");
   const locale = useLocale();
   const router = useRouter();
-  const { items, count, subtotal, hydrated, clearCart } = useCart();
-  const currency = "DZD";
+  const { items, count, subtotal, hydrated, clearCart, setItemDtf } = useCart();
+  const currency = "DA";
 
   const [form, setForm] = useState({
     fullName: "",
@@ -125,6 +128,7 @@ export function CheckoutForm({
             quantity: item.quantity,
             size: item.size,
             color: item.color,
+            dtf: item.dtf,
           })),
         }),
       });
@@ -132,7 +136,9 @@ export function CheckoutForm({
 
       if (response.ok && data.orderNumber) {
         clearCart();
-        router.push(`/commande/${data.orderNumber}`);
+        router.push(
+          `/commande/${encodeURIComponent(data.orderNumber)}?phone=${encodeURIComponent(form.phone.trim())}`,
+        );
       } else if (response.status === 429) {
         setServerError(t("orderError"));
       } else {
@@ -187,7 +193,7 @@ export function CheckoutForm({
                 {t("contact")}
               </span>
               <span className="text-[9px] uppercase tracking-[0.14em] text-muted">
-                COD — DZD
+                COD — DA
               </span>
             </legend>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -263,7 +269,7 @@ export function CheckoutForm({
                 {t("shipping")}
               </span>
               <span className="text-[9px] uppercase tracking-[0.14em] text-muted">
-                58 wilayas
+                {wilayas.length} wilayas
               </span>
             </legend>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -473,9 +479,38 @@ export function CheckoutForm({
                     <p className="mt-0.5 text-[9px] uppercase tracking-[0.06em] text-muted">
                       {[item.size, item.color].filter(Boolean).join(" / ")}
                     </p>
+                    <div className="mt-2 flex flex-wrap gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setItemDtf(item.key, true, dtfFee)}
+                        aria-pressed={item.dtf}
+                        className={cn(
+                          "rounded border px-2 py-1 text-[9px] uppercase tracking-[0.06em] transition-colors",
+                          item.dtf
+                            ? "border-accent bg-accent/15 text-cream"
+                            : "border-line text-muted hover:text-cream",
+                        )}
+                      >
+                        {tp("dtfWith")}
+                        {dtfFee > 0 && ` (+${dtfFee} DA)`}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setItemDtf(item.key, false, dtfFee)}
+                        aria-pressed={!item.dtf}
+                        className={cn(
+                          "rounded border px-2 py-1 text-[9px] uppercase tracking-[0.06em] transition-colors",
+                          !item.dtf
+                            ? "border-accent bg-accent/15 text-cream"
+                            : "border-line text-muted hover:text-cream",
+                        )}
+                      >
+                        {tp("dtfWithout")}
+                      </button>
+                    </div>
                   </div>
                   <p className="text-[11px] font-medium">
-                    {formatPrice(item.price * item.quantity, currency)}
+                    {formatPrice((item.unitPrice ?? item.price) * item.quantity, currency)}
                   </p>
                 </li>
               ))}

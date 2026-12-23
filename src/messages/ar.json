@@ -17,7 +17,7 @@
     "algeria": "الجزائر",
     "location": "الجزائر العاصمة — الجزائر",
     "slogan": "ROOTS NEVER FADE",
-    "collection": "IDURAR — 01"
+    "collection": "DJURDJURA 01"
   },
   "announcement": {
     "label": "إعلان",
@@ -25,7 +25,7 @@
   },
   "hero": {
     "eyebrow": "إرث — ستريت وير مستقل",
-    "label": "IDURAR — 01",
+    "label": "DJURDJURA 01",
     "title": "ROOTS NEVER FADE",
     "subtitle": "ثقافة. هوية. أسلوب.",
     "tagline": "ثقافة. هوية. أسلوب.",
@@ -51,7 +51,7 @@
   },
   "featured": {
     "eyebrow": "المجموعة 01",
-    "label": "IDURAR — 01",
+    "label": "DJURDJURA 01",
     "title": "وُلدت في جرجرة",
     "emptyTitle": "قريبًا",
     "emptyText": "نحضّر مجموعتنا الأولى. اشترك في الرسائل لتكون أول من يعرف.",
@@ -80,7 +80,7 @@
     "marquee": "TILLASWEAR · ROOTS NEVER FADE · JURJURA · KABYLIE · ALGÉRIE",
     "location": "الجزائر العاصمة، الجزائر",
     "admin": "لوحة الإدارة",
-    "country": "دج — الجزائر ✦ 58 ولاية",
+    "country": "دج — الجزائر",
     "whatsappMessage": "مرحبًا TillasWear، أرغب في الحصول على معلومات.",
     "legal": "معلومات قانونية"
   },
@@ -111,7 +111,7 @@
   "product": {
     "addToCart": "أضف إلى السلة",
     "buyNow": "اطلب الآن",
-    "label": "IDURAR — 01",
+    "label": "DJURDJURA 01",
     "description": "الوصف",
     "features": "التفاصيل",
     "delivery": "التوصيل",
@@ -139,7 +139,12 @@
     "close": "إغلاق",
     "order": "اطلب الآن",
     "cod": "ادفع فقط عند الاستلام",
-    "freeDelivery": "توصيل مجاني من 3 قطع"
+    "freeDelivery": "توصيل مجاني من 3 قطع",
+    "dtfLabel": "التشطيب",
+    "dtfWith": "هودي بطباعة DTF",
+    "dtfWithout": "هودي بدون طباعة DTF",
+    "dtfSupplement": "طباعة DTF (+{price})",
+    "dtfIncluded": "مشمول"
   },
   "cart": {
     "title": "السلة",
@@ -302,7 +307,7 @@
     "valueBoxy": "قصة مريحة واسعة",
     "valueUnisex": "للجنسين",
     "valueShipping": "توصيل مجاني ابتداءً من 3 قطع",
-    "collectionEyebrow": "المجموعة 01 — إيدورار",
+    "collectionEyebrow": "المجموعة 01 — جرجرة",
     "collectionTitle": "المجموعة",
     "storyEyebrow": "قصتنا",
     "storyLine1": "ولدت من جبال جرجرة.",
