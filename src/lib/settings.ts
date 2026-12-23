@@ -59,8 +59,10 @@ export async function getSettings(): Promise<StoreSettings> {
       data: { id: 1 },
     });
     return created as StoreSettings;
-  } catch (error) {
-    console.error("Unable to load settings", error);
+  } catch {
+    // Graceful fallback while the database is temporarily unreachable.
+    // Avoid console.error so Next.js does not raise a client-visible error overlay.
+    console.warn("Settings unavailable; using defaults");
     return DEFAULT_SETTINGS;
   }
 }
