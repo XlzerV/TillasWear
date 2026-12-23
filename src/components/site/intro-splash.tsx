@@ -65,7 +65,7 @@ export function IntroSplash() {
       }
     >
       <Image
-        src={brand.assets.heroBg}
+        src={brand.assets.mountains}
         alt=""
         fill
         priority

@@ -42,6 +42,7 @@ export const brand = {
     appleIcon: "/brand/apple-touch-icon.png",
     og: "/brand/og.jpg",
     heroBg: "/brand/hero-bg.jpg",
+    mountains: "/brand/mountains.jpg",
     hoodieFront: "/brand/poster-tillas.jpg",
     hoodieBack: "/brand/hoodie-back.jpg",
     posterIdurar: "/brand/poster-idurar.jpg",
@@ -64,7 +65,7 @@ export const palette = {
   hairline: "rgba(255,255,255,.12)",
 } as const;
 
-export type ColorwayKey = "obsidian-green-yellow" | "obsidian-gold";
+export type ColorwayKey = "black-green-yellow" | "black-gold";
 
 export type HeroColorway = {
   id: ColorwayKey;
@@ -75,24 +76,28 @@ export type HeroColorway = {
   back: string;
 };
 
+/** The two official hoodie colorways. */
 export const heroColorways: HeroColorway[] = [
   {
-    id: "obsidian-green-yellow",
-    name: "Obsidian Green & Yellow",
-    nameAr: "أوبسيديان أخضر وأصفر",
-    swatch: { primary: palette.forest, secondary: palette.gold, label: "Obsidian Green & Yellow" },
+    id: "black-green-yellow",
+    name: "Black-Green-Yellow",
+    nameAr: "أسود-أخضر-أصفر",
+    swatch: { primary: palette.forest, secondary: palette.gold, label: "Black-Green-Yellow" },
     front: brand.assets.hoodieFront,
     back: brand.assets.hoodieBack,
   },
   {
-    id: "obsidian-gold",
-    name: "Obsidian Gold",
-    nameAr: "أوبسيديان ذهبي",
-    swatch: { primary: palette.obsidian, secondary: palette.gold, label: "Obsidian Gold" },
+    id: "black-gold",
+    name: "Black-Gold",
+    nameAr: "أسود-ذهبي",
+    swatch: { primary: palette.obsidian, secondary: palette.gold, label: "Black-Gold" },
     front: brand.assets.hoodieFront,
     back: brand.assets.hoodieBack,
   },
 ];
+
+/** Default DTF print supplement in DA; editable by the owner in /admin. */
+export const defaultDtfFee = 500;
 
 export const hoodieSpecs =
   "100% Premium Cotton · 340 GSM · Boxy Oversized Fit";

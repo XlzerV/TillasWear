@@ -70,8 +70,8 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
       images: [
         {
           url: brand.assets.heroBg,
-          width: 907,
-          height: 1280,
+          width: 1280,
+          height: 720,
           alt: `${brand.name} — ${brand.slogan}`,
         },
       ],

@@ -64,7 +64,7 @@ export function SearchOverlay({
     q ? t(item.key).toLowerCase().includes(q) : true,
   );
   const productMatches =
-    !q || "hoodie tillas obsidian green gold".includes(q);
+    !q || "hoodie tillas black-gold black-green-yellow black gold green yellow dtf".includes(q);
 
   return (
     <div

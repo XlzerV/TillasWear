@@ -32,7 +32,7 @@ export function Hero() {
           sizes="100vw"
           className="object-cover object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-obsidian/60 via-obsidian/50 to-obsidian/95" />
+        <div className="absolute inset-0 bg-gradient-to-b from-obsidian/40 via-obsidian/30 to-obsidian/90" />
       </motion.div>
 
       <div className="container-wide relative z-10 flex flex-1 flex-col items-center justify-center gap-8 pb-24 pt-12 text-center md:gap-10 md:pt-16">
