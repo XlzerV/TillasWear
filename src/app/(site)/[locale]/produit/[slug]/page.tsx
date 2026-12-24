@@ -127,9 +127,12 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <div className="container-wide pb-28 pt-7 sm:pt-10 lg:pb-28">
+      {/* Browsers hide the nonce attribute once the script runs, so hydration
+          intentionally sees nonce="" on the client. */}
       <script
         type="application/ld+json"
         nonce={await getCspNonce()}
+        suppressHydrationWarning
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <nav
