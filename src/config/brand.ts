@@ -49,6 +49,7 @@ export const brand = {
     appleIcon: "/brand/apple-touch-icon.png",
     og: "/brand/hero-bg.jpg",
     heroBg: "/brand/hero-bg.jpg",
+    background: "/brand/background.jpg",
     mountains: "/brand/mountains.jpg",
     kabylie: "/brand/hero-bg.jpg",
     /** @deprecated legacy aliases */

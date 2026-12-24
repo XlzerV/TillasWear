@@ -18,13 +18,13 @@ export function Hero() {
 
   return (
     <section className="relative -mt-16 flex min-h-[100svh] flex-col overflow-hidden bg-obsidian pt-16">
-      {/* Misty mountains background with slow parallax */}
+      {/* Hero background with slow parallax */}
       <motion.div
         style={{ y: mistY }}
         className="pointer-events-none absolute -inset-y-16 inset-x-0 z-0"
       >
         <Image
-          src={brand.assets.heroBg}
+          src={brand.assets.background}
           alt=""
           fill
           priority
