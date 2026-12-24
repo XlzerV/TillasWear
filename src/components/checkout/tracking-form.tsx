@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+import { TurnstileWidget } from "@/components/ui/turnstile-widget";
 
 export function TrackingForm() {
   const router = useRouter();
@@ -11,16 +12,21 @@ export function TrackingForm() {
   const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileReset, setTurnstileReset] = useState(0);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     setLoading(true);
     setError("");
+    const token = turnstileToken;
+    setTurnstileToken("");
+    setTurnstileReset((value) => value + 1);
     try {
       const response = await fetch("/api/order/track", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderNumber, phone }),
+        body: JSON.stringify({ orderNumber, phone, turnstileToken: token }),
       });
       const data = await response.json().catch(() => ({}));
       if (response.ok) {
@@ -79,6 +85,7 @@ export function TrackingForm() {
           {error}
         </p>
       )}
+      <TurnstileWidget onTokenChange={setTurnstileToken} resetSignal={turnstileReset} />
       <button type="submit" disabled={loading} className="btn btn-solid w-full">
         {loading ? (
           <Loader2 className="size-4 animate-spin" />

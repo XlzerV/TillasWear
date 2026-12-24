@@ -1,11 +1,11 @@
 import { PrismaClient } from "@prisma/client";
-import bcrypt from "bcryptjs";
+import { hash } from "@node-rs/argon2";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const prisma = new PrismaClient();
 
-type WilayaSeed = { code: number; name: string };
+type WilayaSeed = { code: number; name: string; parentWilayaCode: number | null };
 
 const HOODIES = [
   {
@@ -35,7 +35,13 @@ const HOODIES = [
 async function main() {
   const email = (process.env.ADMIN_EMAIL || "siah@tillaswear.com").toLowerCase();
   const password = process.env.ADMIN_PASSWORD || "AWN2959";
-  const passwordHash = await bcrypt.hash(password, 12);
+  // Argon2id (OWASP minimum: 19 MiB, t=2, p=1).
+  const passwordHash = await hash(password, {
+    algorithm: 2,
+    memoryCost: 19456,
+    timeCost: 2,
+    parallelism: 1,
+  });
 
   await prisma.setting.upsert({
     where: { id: 1 },
@@ -50,13 +56,23 @@ async function main() {
 
   await prisma.admin.upsert({
     where: { email },
-    update: { passwordHash, name: "Administrateur" },
-    create: { email, passwordHash, name: "Administrateur" },
+    update: { passwordHash, name: "Administrateur", role: "OWNER" },
+    create: { email, passwordHash, name: "Administrateur", role: "OWNER" },
   });
 
-  // Remove the retired first-release product and collection (ticket artwork).
+  // Remove retired first-release products and collection (ticket / legacy artwork).
   await prisma.collection.deleteMany({ where: { slug: "idurar-01" } });
-  await prisma.product.deleteMany({ where: { slug: "hoodie-tillas-roots-never-fade" } });
+  await prisma.product.deleteMany({
+    where: {
+      slug: {
+        in: [
+          "hoodie-tillas-roots-never-fade",
+          "hoodie-tillas-black-gold",
+          "hoodie-tillas-green-yellow",
+        ],
+      },
+    },
+  });
 
   const hoodies = [];
   for (const item of HOODIES) {
@@ -140,6 +156,7 @@ async function main() {
       update: {},
       create: {
         wilayaCode: wilaya.code,
+        parentWilayaCode: wilaya.parentWilayaCode,
         wilayaName: wilaya.name,
         homeFee: wilaya.code === 16 ? 400 : 700,
         deskFee: wilaya.code === 16 ? 250 : 450,
@@ -151,6 +168,7 @@ async function main() {
   console.log("✓ Base TILLASWEAR initialisée.");
   console.log("✓ Drop DJURDJURA 01 : 2 hoodies (Black-Green-Yellow, Black-Gold) à 6 500 DA.");
   console.log("✓ Supplement DTF (modifiable dans /admin/parametres) : 500 DA.");
+  console.log(`✓ ${wilayas.length} wilayas (dont 11 nouvelles avec parentWilayaCode).`);
   console.log(`✓ Admin : ${email}`);
   console.log("  Connectez-vous sur /admin/login");
   console.log("  Pensez à changer ADMIN_PASSWORD en production.");

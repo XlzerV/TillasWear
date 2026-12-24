@@ -8,6 +8,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { ALGERIA_PHONE_REGEX } from "@/lib/algeria";
 import { useCart } from "@/components/cart/cart-provider";
 import { cn, formatPrice } from "@/lib/utils";
+import { TurnstileWidget } from "@/components/ui/turnstile-widget";
 
 type WilayaOption = {
   code: number;
@@ -55,6 +56,8 @@ export function CheckoutForm({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [serverError, setServerError] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileReset, setTurnstileReset] = useState(0);
 
   const selectedWilaya = useMemo(
     () => wilayas.find((wilaya) => String(wilaya.code) === form.wilayaCode),
@@ -115,6 +118,9 @@ export function CheckoutForm({
 
     setLoading(true);
     setServerError("");
+    const token = turnstileToken;
+    setTurnstileToken("");
+    setTurnstileReset((value) => value + 1);
 
     try {
       const response = await fetch("/api/checkout", {
@@ -122,6 +128,7 @@ export function CheckoutForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...form,
+          turnstileToken: token,
           wilayaCode: Number(form.wilayaCode),
           items: items.map((item) => ({
             productId: item.productId,
@@ -555,6 +562,9 @@ export function CheckoutForm({
               </div>
             )}
 
+            <div className="mt-4">
+              <TurnstileWidget onTokenChange={setTurnstileToken} resetSignal={turnstileReset} />
+            </div>
             <button
               type="submit"
               disabled={loading || deliveryUnavailable}

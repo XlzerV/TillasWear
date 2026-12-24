@@ -12,8 +12,9 @@ import { ProductGallery } from "@/components/product/product-gallery";
 import { AddToCart } from "@/components/product/add-to-cart";
 import { ProductAccordions, type AccordionItem } from "@/components/product/product-accordions";
 import { ProductCard } from "@/components/shop/product-card";
-import { GoldDivider } from "@/components/brand/gold-divider";
+import { TwoToneBar } from "@/components/ui/two-tone-bar";
 import { NotFoundContent } from "@/components/site/not-found-content";
+import { getCspNonce } from "@/lib/nonce";
 
 type Props = {
   params: Promise<{ locale: string; slug: string }>;
@@ -97,21 +98,21 @@ export default async function ProductPage({ params }: Props) {
       title: t("features"),
       content: (
         <dl className="space-y-2.5">
-          <div className="flex items-start justify-between gap-6 border-b border-line/70 pb-2.5">
+          <div className="flex items-start justify-between gap-6 border-b border-hairline pb-2.5">
             <dt>{t("sizes")}</dt>
-            <dd className="text-end text-cream/80">
+            <dd className="text-end text-white/75">
               {product.sizesList.length ? product.sizesList.join(" · ") : "—"}
             </dd>
           </div>
-          <div className="flex items-start justify-between gap-6 border-b border-line/70 pb-2.5">
+          <div className="flex items-start justify-between gap-6 border-b border-hairline pb-2.5">
             <dt>{t("colors")}</dt>
-            <dd className="text-end text-cream/80">
+            <dd className="text-end text-white/75">
               {product.colorsList.length ? product.colorsList.join(" · ") : "—"}
             </dd>
           </div>
           <div className="flex items-start justify-between gap-6">
             <dt>{t("quantity")}</dt>
-            <dd className="text-end text-cream/80">
+            <dd className="text-end text-white/75">
               {product.stock > 0
                 ? t("stock", { count: product.stock })
                 : t("outOfStock")}
@@ -128,21 +129,22 @@ export default async function ProductPage({ params }: Props) {
     <div className="container-wide pb-28 pt-7 sm:pt-10 lg:pb-28">
       <script
         type="application/ld+json"
+        nonce={await getCspNonce()}
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <nav
         aria-label={tn("breadcrumb")}
-        className="flex items-center gap-1.5 text-[9px] uppercase tracking-[0.14em] text-muted"
+        className="flex items-center gap-1.5 text-[9px] uppercase tracking-[0.14em] text-white/55"
       >
-        <Link href="/" className="transition-colors hover:text-cream">
+        <Link href="/" className="transition-colors hover:text-white">
           {tn("home")}
         </Link>
         <ChevronRight className="size-2.5 rtl:rotate-180" />
-        <Link href="/boutique" className="transition-colors hover:text-cream">
+        <Link href="/boutique" className="transition-colors hover:text-white">
           {tn("shop")}
         </Link>
         <ChevronRight className="size-2.5 rtl:rotate-180" />
-        <span className="truncate text-cream/55">{name}</span>
+        <span className="truncate text-gold">{name}</span>
       </nav>
 
       <div className="mt-6 grid gap-9 lg:grid-cols-12 lg:gap-14">
@@ -153,31 +155,31 @@ export default async function ProductPage({ params }: Props) {
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-24">
             <div className="flex items-center gap-3">
-              <span className="h-px w-8 bg-accent" aria-hidden="true" />
-              <p className="brand-latin text-[8px] text-accent">{t("label")}</p>
+              <TwoToneBar className="scale-75 origin-left" />
+              <p className="tagline text-[8px] text-gold">{t("label")}</p>
             </div>
 
-            <p className="mt-5 text-[9px] font-medium uppercase tracking-[0.24em] text-muted">
-              {categoryLabel(product.category, locale)}
+            <p className="mt-5 tagline text-[9px] text-white/55">
+              {brand.collection} · {categoryLabel(product.category, locale)}
             </p>
-            <h1 className="display mt-2 text-[clamp(1.9rem,4vw,3.4rem)] leading-[1.02] text-cream">
+            <h1 className="display mt-2 text-[clamp(2rem,4vw,3.6rem)] leading-[0.92] text-white">
               {name}
             </h1>
 
-            <GoldDivider className="mt-5 max-w-xs" />
+            <TwoToneBar className="mt-5" />
 
             <div className="mt-5 flex flex-wrap items-baseline gap-3">
-              <p className="font-display text-2xl tracking-[0.06em] text-cream">
+              <p className="font-display text-[28px] font-bold tracking-[0.04em] text-white">
                 {formatPrice(product.price, currency)}
               </p>
               {product.compareAtPrice && product.compareAtPrice > product.price && (
-                <p className="text-sm text-muted line-through">
+                <p className="text-sm text-white/45 line-through">
                   {formatPrice(product.compareAtPrice, currency)}
                 </p>
               )}
             </div>
             {settings.dtfFee > 0 && (
-              <p className="mt-1 text-[10px] uppercase tracking-[0.12em] text-muted">
+              <p className="mt-1 text-[10px] uppercase tracking-[0.12em] text-gold">
                 {t("dtfSupplement", { price: formatPrice(settings.dtfFee, currency) })}
               </p>
             )}
@@ -197,16 +199,16 @@ export default async function ProductPage({ params }: Props) {
             <ProductAccordions items={accordions} />
 
             <div className="mt-5 grid grid-cols-2 gap-3">
-              <p className="flex items-start gap-2 text-[10px] leading-relaxed text-muted">
-                <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-accent" strokeWidth={1.5} />
+              <p className="flex items-start gap-2 text-[10px] leading-relaxed text-white/60">
+                <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-gold" strokeWidth={1.5} />
                 {t("secure")}
               </p>
-              <p className="flex items-start gap-2 text-[10px] leading-relaxed text-muted">
-                <Truck className="mt-0.5 size-3.5 shrink-0 text-accent" strokeWidth={1.5} />
+              <p className="flex items-start gap-2 text-[10px] leading-relaxed text-white/60">
+                <Truck className="mt-0.5 size-3.5 shrink-0 text-gold" strokeWidth={1.5} />
                 {t("freeDelivery")}
               </p>
-              <p className="flex items-start gap-2 text-[10px] leading-relaxed text-muted">
-                <RotateCcw className="mt-0.5 size-3.5 shrink-0 text-accent" strokeWidth={1.5} />
+              <p className="flex items-start gap-2 text-[10px] leading-relaxed text-white/60">
+                <RotateCcw className="mt-0.5 size-3.5 shrink-0 text-gold" strokeWidth={1.5} />
                 {t("returns")}
               </p>
             </div>
@@ -215,22 +217,23 @@ export default async function ProductPage({ params }: Props) {
       </div>
 
       {related.length > 0 && (
-        <section className="mt-20 border-t border-line pt-10 lg:mt-28">
+        <section className="mt-20 border-t border-hairline pt-10 lg:mt-28">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <p className="brand-latin text-[8px] text-accent">{brand.collection}</p>
-              <h2 className="display mt-3 text-[clamp(1.8rem,4.5vw,4rem)] text-cream">
+              <p className="tagline text-[9px] text-gold">{brand.collection}</p>
+              <h2 className="display mt-3 text-[clamp(1.8rem,4.5vw,4rem)] text-white">
                 {t("related")}
               </h2>
+              <TwoToneBar className="mt-4" />
             </div>
             <Link
               href="/boutique"
-              className="link-underline hidden text-[9px] font-medium uppercase tracking-[0.2em] text-muted transition-colors hover:text-cream sm:block"
+              className="glass-btn hidden sm:inline-flex"
             >
               {t("backToShop")}
             </Link>
           </div>
-          <div className="mt-7 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">
+          <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
             {related.map((item) => (
               <ProductCard key={item.id} product={item} />
             ))}

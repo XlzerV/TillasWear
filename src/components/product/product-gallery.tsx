@@ -34,7 +34,7 @@ export function ProductGallery({
 
   return (
     <div>
-      <div className="group relative aspect-[4/5] w-full overflow-hidden border border-line bg-surface">
+      <div className="group relative aspect-[4/5] w-full overflow-hidden rounded-[18px] border border-hairline bg-cream-deep">
         {current ? (
           <button
             type="button"
@@ -50,33 +50,33 @@ export function ProductGallery({
               sizes="(max-width: 1024px) 100vw, 55vw"
               className="object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.05]"
             />
-            <span className="absolute bottom-4 end-4 inline-flex items-center gap-1.5 border border-line bg-ink/85 px-2.5 py-1.5 text-[8px] font-medium uppercase tracking-[0.18em] text-cream/80 backdrop-blur-sm">
-              <ZoomIn className="size-3" strokeWidth={1.4} />
+            <span className="absolute bottom-4 end-4 inline-flex items-center gap-1.5 rounded-full bg-obsidian/90 px-3 py-2 text-[9px] font-medium uppercase tracking-[0.16em] text-white backdrop-blur-sm">
+              <ZoomIn className="size-3 text-gold" strokeWidth={1.5} />
               {active + 1} / {Math.max(images.length, 1)}
             </span>
           </button>
         ) : (
-          <div className="flex h-full flex-col items-center justify-center gap-4 text-muted">
-            <span className="grid size-20 place-items-center border border-line brand-wordmark text-2xl text-cream">
+          <div className="flex h-full flex-col items-center justify-center gap-4 text-obsidian/50">
+            <span className="grid size-20 place-items-center rounded-[18px] border border-obsidian/20 font-display text-2xl font-black text-obsidian">
               T
             </span>
-            <span className="brand-latin text-[8px] text-muted">TillasWear</span>
+            <span className="tagline text-[8px]">TillasWear</span>
           </div>
         )}
       </div>
 
       {images.length > 1 && (
-        <div className="mt-2 grid grid-cols-4 gap-2" aria-label={t("gallery")}>
+        <div className="mt-3 grid grid-cols-4 gap-3" aria-label={t("gallery")}>
           {images.map((image, index) => (
             <button
               key={`${image}-${index}`}
               type="button"
               onClick={() => setActive(index)}
               className={cn(
-                "relative aspect-square overflow-hidden border bg-surface transition-all duration-300",
+                "relative aspect-square overflow-hidden rounded-xl border bg-cream-deep transition-all duration-300",
                 active === index
-                  ? "border-accent opacity-100"
-                  : "border-line opacity-50 hover:opacity-100",
+                  ? "border-gold opacity-100 ring-1 ring-gold/50"
+                  : "border-hairline opacity-60 hover:opacity-100",
               )}
               aria-label={t("image", { index: index + 1, total: images.length })}
               aria-pressed={active === index}
@@ -95,7 +95,7 @@ export function ProductGallery({
 
       {zoomed && current && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/95 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-obsidian/95 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-label={name}
@@ -105,7 +105,7 @@ export function ProductGallery({
             type="button"
             onClick={() => setZoomed(false)}
             autoFocus
-            className="absolute end-4 top-4 z-10 grid size-10 place-items-center border border-line bg-ink/80 text-cream transition-colors hover:border-accent hover:text-accent"
+            className="absolute end-4 top-4 z-10 grid size-10 place-items-center rounded-full border border-hairline bg-slate-900/90 text-white transition-colors hover:border-gold hover:text-gold"
             aria-label={t("close")}
           >
             <X className="size-5" strokeWidth={1.4} />

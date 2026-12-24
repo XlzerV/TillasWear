@@ -1,19 +1,10 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { verifyTurnstile } from "@/lib/turnstile";
+import { trackOrderSchema } from "@/lib/validation";
 
 export const runtime = "nodejs";
-
-const trackSchema = z.object({
-  orderNumber: z.string().trim().min(6).max(40),
-  phone: z
-    .string()
-    .trim()
-    .max(30)
-    .transform((value) => value.replace(/[\s.-]/g, ""))
-    .refine((value) => value.length >= 8 && value.length <= 20),
-});
 
 function normalizePhone(value: string) {
   const digits = value.replace(/\D/g, "");
@@ -22,7 +13,7 @@ function normalizePhone(value: string) {
 
 export async function POST(request: Request) {
   const ip = getClientIp(request);
-  const limit = checkRateLimit(`track:${ip}`, 10, 10 * 60 * 1000);
+  const limit = await checkRateLimit(`track:${ip}`, 10, 10 * 60 * 1000);
   if (!limit.ok) {
     return NextResponse.json(
       { error: "Trop de tentatives. Réessayez plus tard." },
@@ -37,11 +28,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Requête invalide." }, { status: 400 });
   }
 
-  const parsed = trackSchema.safeParse(payload);
+  const parsed = trackOrderSchema.safeParse(payload);
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Numéro de commande ou téléphone invalide." },
       { status: 400 },
+    );
+  }
+  if (!(await verifyTurnstile(parsed.data.turnstileToken, request))) {
+    return NextResponse.json(
+      { error: "Vérification de sécurité échouée." },
+      { status: 400, headers: { "Cache-Control": "no-store" } },
     );
   }
 

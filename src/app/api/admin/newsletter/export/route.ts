@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
+import { hasPermission } from "@/lib/rbac";
+import { logAudit } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
 
 export const runtime = "nodejs";
@@ -13,6 +15,15 @@ export async function GET() {
   if (!session) {
     return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   }
+  if (!hasPermission(session.role, "exports:read")) {
+    return NextResponse.json({ error: "Permissions insuffisantes" }, { status: 403 });
+  }
+  await logAudit({
+    actor: session,
+    action: "admin.export.newsletter",
+    entityType: "export",
+    entityId: "newsletter",
+  });
 
   const subscribers = await prisma.newsletterSubscriber.findMany({
     orderBy: { createdAt: "desc" },

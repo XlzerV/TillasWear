@@ -4,6 +4,7 @@ import { useId, useState, type FormEvent } from "react";
 import { ArrowRight, Check, Loader2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
+import { TurnstileWidget } from "@/components/ui/turnstile-widget";
 
 type Status = "idle" | "loading" | "success" | "error" | "already" | "invalid" | "limited";
 
@@ -16,6 +17,8 @@ export function NewsletterForm({ light = false }: { light?: boolean }) {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileReset, setTurnstileReset] = useState(0);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -27,12 +30,15 @@ export function NewsletterForm({ light = false }: { light?: boolean }) {
 
     setStatus("loading");
     setMessage("");
+    const token = turnstileToken;
+    setTurnstileToken("");
+    setTurnstileReset((value) => value + 1);
 
     try {
       const response = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, locale }),
+        body: JSON.stringify({ email, locale, turnstileToken: token }),
       });
       const data = await response.json().catch(() => ({}));
 
@@ -132,6 +138,11 @@ export function NewsletterForm({ light = false }: { light?: boolean }) {
           )}
         </button>
       </div>
+      <TurnstileWidget
+        onTokenChange={setTurnstileToken}
+        theme={light ? "dark" : "auto"}
+        resetSignal={turnstileReset}
+      />
       <p
         id={messageId}
         className={cn(

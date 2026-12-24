@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ArrowUpRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { categoryLabel, productName } from "@/lib/localize";
@@ -20,13 +21,13 @@ export function ProductCard({
   const soldOut = product.stock <= 0;
 
   return (
-    <article className="group">
+    <article className="group card-light lift overflow-hidden">
       <Link
         href={`/produit/${product.slug}`}
-        className="block focus-visible:outline-offset-4"
+        className="block focus-visible:outline-offset-[-3px]"
         aria-label={productName(product, locale)}
       >
-        <div className="relative aspect-[3/4] overflow-hidden border border-line bg-surface">
+        <div className="relative aspect-[4/5] overflow-hidden bg-cream-deep">
           {image ? (
             <>
               <Image
@@ -34,8 +35,8 @@ export function ProductCard({
                 alt={productName(product, locale)}
                 fill
                 priority={priority}
-                sizes="(max-width: 768px) 50vw, 25vw"
-                className={`object-cover transition-all duration-700 ease-out group-hover:scale-[1.03] ${
+                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                className={`object-cover transition-all duration-700 ease-out group-hover:scale-[1.04] ${
                   secondImage ? "group-hover:opacity-0" : ""
                 }`}
               />
@@ -44,56 +45,66 @@ export function ProductCard({
                   src={secondImage}
                   alt=""
                   fill
-                  sizes="(max-width: 768px) 50vw, 25vw"
-                  className="object-cover opacity-0 transition-all duration-700 ease-out group-hover:scale-[1.03] group-hover:opacity-100"
+                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                  className="object-cover opacity-0 transition-all duration-700 ease-out group-hover:scale-[1.04] group-hover:opacity-100"
                 />
               )}
             </>
           ) : (
-            <div className="flex h-full flex-col items-center justify-center gap-3 text-muted">
-              <span className="grid size-14 place-items-center border border-line brand-wordmark text-lg text-cream">
+            <div className="flex h-full flex-col items-center justify-center gap-3 text-obsidian/50">
+              <span className="grid size-14 place-items-center border border-obsidian/20 font-display text-lg font-black text-obsidian">
                 T
               </span>
-              <span className="brand-latin text-[7px] text-muted">TillasWear</span>
+              <span className="tagline text-[8px]">TillasWear</span>
             </div>
           )}
 
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/45 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-
           <div className="absolute start-3 top-3 flex flex-col items-start gap-1.5">
+            <span className="tagline bg-obsidian px-2 py-1 text-[8px] text-white">
+              DJURDJURA 01
+            </span>
             {soldOut && (
-              <span className="border border-line bg-ink/90 px-2 py-1 text-[7px] font-semibold uppercase tracking-[0.18em] text-cream backdrop-blur-sm">
+              <span className="bg-danger px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.16em] text-white">
                 {t("outOfStock")}
               </span>
             )}
             {!soldOut && product.stock > 0 && product.stock <= 3 && (
-              <span className="bg-accent px-2 py-1 text-[7px] font-semibold uppercase tracking-[0.18em] text-ink">
+              <span className="bg-forest px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.16em] text-white">
                 {t("lowStock")}
               </span>
             )}
           </div>
 
-          <div className="absolute inset-x-0 bottom-0 translate-y-2 border-t border-accent/40 bg-ink/95 px-3 py-2.5 text-center text-[8px] font-medium uppercase tracking-[0.22em] text-accent opacity-0 backdrop-blur-sm transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
-            {locale === "ar" ? "عرض القطعة" : "Voir la pièce"}
+          <div className="absolute inset-x-0 bottom-0 flex translate-y-full items-center justify-between gap-2 bg-obsidian px-4 py-3.5 text-[9px] font-medium uppercase tracking-[0.2em] text-white transition-transform duration-500 ease-out group-hover:translate-y-0">
+            <span>{locale === "ar" ? "عرض القطعة" : "Voir la pièce"}</span>
+            <span className="flex size-6 items-center justify-center rounded-full border border-white/30 text-gold">
+              <ArrowUpRight className="size-3.5 rtl:-scale-x-100" strokeWidth={1.5} />
+            </span>
           </div>
         </div>
 
-        <div className="pt-4">
-          <p className="text-[8px] font-medium uppercase tracking-[0.2em] text-muted">
+        <div className="px-4 pb-5 pt-4 sm:px-5">
+          <p className="tagline text-[8px] text-forest">
             {categoryLabel(product.category, locale)}
           </p>
-          <h3 className="mt-1.5 text-[12px] font-medium uppercase leading-snug tracking-[0.06em] text-cream transition-colors duration-300 group-hover:text-accent">
+          <h3 className="display mt-2 text-[clamp(0.95rem,1.8vw,1.35rem)] text-obsidian transition-colors duration-300 group-hover:text-forest">
             {productName(product, locale)}
           </h3>
-          <div className="mt-2 flex items-center gap-2">
-            <span className="text-[12px] text-cream/85">
-              {formatPrice(product.price, currency)}
-            </span>
-            {product.compareAtPrice && product.compareAtPrice > product.price && (
-              <span className="text-[10px] text-muted line-through">
-                {formatPrice(product.compareAtPrice, currency)}
+          <div className="mt-3 flex items-center justify-between gap-2 border-t border-obsidian/10 pt-3">
+            <div className="flex items-center gap-2">
+              <span className="font-display text-[13px] font-semibold tracking-[0.04em] text-obsidian">
+                {formatPrice(product.price, currency)}
               </span>
-            )}
+              {product.compareAtPrice && product.compareAtPrice > product.price && (
+                <span className="text-[11px] text-obsidian/45 line-through">
+                  {formatPrice(product.compareAtPrice, currency)}
+                </span>
+              )}
+            </div>
+            <span className="inline-flex h-1 w-10 overflow-hidden rounded-full" aria-hidden="true">
+              <span className="w-1/2 bg-forest" />
+              <span className="w-1/2 bg-gold" />
+            </span>
           </div>
         </div>
       </Link>

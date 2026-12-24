@@ -1,3 +1,6 @@
+// 69 wilayas (law 26-06 of 4 April 2026, decree 26-206 of 25 May 2026).
+// Data source: DIGIZONE, "Les 69 wilayas d'Algérie (2026)", CC BY 4.0,
+// https://digizonedz.com/wilayas-algerie/ (adapted), after the Journal officiel.
 import algeriaData from "./data/algeria.json";
 
 export type Commune = {
@@ -10,6 +13,8 @@ export type Wilaya = {
   code: number;
   name: string;
   nameAr: string;
+  /** Wilaya d'origine for the 11 new wilayas (59–69); null for the original 58. */
+  parentWilayaCode: number | null;
   communes: Commune[];
 };
 
@@ -31,6 +36,10 @@ export function getWilayaName(code: number | string, locale = "fr") {
 
 export function getCommunes(code: number | string | null | undefined) {
   return getWilaya(code)?.communes ?? [];
+}
+
+export function getParentWilayaCode(code: number | string | null | undefined) {
+  return getWilaya(code)?.parentWilayaCode ?? null;
 }
 
 export function isValidCommune(wilayaCode: number, communeCode: string) {

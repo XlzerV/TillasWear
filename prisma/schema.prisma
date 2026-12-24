@@ -42,14 +42,83 @@ model Setting {
   @@map("settings")
 }
 
+enum AdminRole {
+  OWNER
+  STAFF
+  SUPPORT
+}
+
 model Admin {
-  id           String   @id @default(cuid())
-  name         String   @default("Administrateur")
-  email        String   @unique
-  passwordHash String
-  createdAt    DateTime @default(now())
+  id                  String        @id @default(cuid())
+  name                String        @default("Administrateur")
+  email               String        @unique
+  role                AdminRole     @default(OWNER)
+  passwordHash        String
+  /** Base32 TOTP secret; present only when 2FA is enabled. */
+  totpSecret          String?
+  totpEnabled         Boolean       @default(false)
+  failedLoginAttempts Int           @default(0)
+  lockedUntil         DateTime?
+  /** Increment to invalidate every existing session for this admin. */
+  sessionVersion      Int           @default(1)
+  lastLoginAt         DateTime?
+  createdAt           DateTime      @default(now())
+
+  sessions  AdminSession[]
+  auditLogs AuditLog[]
 
   @@map("admins")
+}
+
+model AdminSession {
+  id          String    @id @default(cuid())
+  adminId     String
+  /** SHA-256 hash of the opaque cookie token; raw token is never stored. */
+  tokenHash   String    @unique
+  csrfToken   String
+  sessionVersion Int
+  ip          String    @default("")
+  userAgent   String    @default("")
+  expiresAt   DateTime
+  lastSeenAt  DateTime  @default(now())
+  createdAt   DateTime  @default(now())
+  revokedAt   DateTime?
+
+  admin Admin @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId])
+  @@index([expiresAt])
+  @@map("admin_sessions")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actorEmail String   @default("")
+  role       String   @default("")
+  action     String
+  entityType String   @default("")
+  entityId   String   @default("")
+  metadata   Json?
+  ip         String   @default("")
+  userAgent  String   @default("")
+  createdAt  DateTime @default(now())
+
+  actor Admin? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([action])
+  @@map("audit_logs")
+}
+
+model RateLimit {
+  key         String   @id
+  count       Int      @default(1)
+  windowStart DateTime @default(now())
+  expiresAt   DateTime
+
+  @@index([expiresAt])
+  @@map("rate_limits")
 }
 
 model Product {
@@ -104,7 +173,8 @@ model Order {
   fullName     String
   phone        String
   email        String   @default("")
-  wilayaCode   Int
+  wilayaCode       Int
+  parentWilayaCode Int?
   wilayaName   String
   commune      String
   address      String
@@ -154,9 +224,10 @@ model NewsletterSubscriber {
 }
 
 model DeliveryFee {
-  id          String  @id @default(cuid())
-  wilayaCode  Int     @unique
-  wilayaName  String
+  id               String  @id @default(cuid())
+  wilayaCode       Int     @unique
+  parentWilayaCode Int?
+  wilayaName       String
   homeFee     Int
   deskFee     Int
   active      Boolean @default(true)

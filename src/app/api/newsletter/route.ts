@@ -3,12 +3,13 @@ import { Prisma } from "@prisma/client";
 import { newsletterSchema } from "@/lib/validation";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { prisma } from "@/lib/prisma";
+import { verifyTurnstile } from "@/lib/turnstile";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   const ip = getClientIp(request);
-  const limit = checkRateLimit(`newsletter:${ip}`, 5, 10 * 60 * 1000);
+  const limit = await checkRateLimit(`newsletter:${ip}`, 5, 10 * 60 * 1000);
 
   if (!limit.ok) {
     return NextResponse.json(
@@ -34,6 +35,12 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Adresse email invalide." },
+      { status: 400, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+  if (!(await verifyTurnstile(parsed.data.turnstileToken, request))) {
+    return NextResponse.json(
+      { error: "Vérification de sécurité échouée." },
       { status: 400, headers: { "Cache-Control": "no-store" } },
     );
   }

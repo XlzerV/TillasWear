@@ -16,24 +16,38 @@ import {
   Truck,
   X,
 } from "lucide-react";
+import { FileClock, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { Permission } from "@/lib/rbac";
 
-const links = [
-  { href: "/admin", label: "Tableau de bord", Icon: LayoutDashboard, exact: true },
-  { href: "/admin/produits", label: "Produits", Icon: Package },
-  { href: "/admin/collections", label: "Collections", Icon: Layers },
-  { href: "/admin/commandes", label: "Commandes", Icon: ShoppingCart },
-  { href: "/admin/livraison", label: "Livraison", Icon: Truck },
-  { href: "/admin/newsletter", label: "Newsletter", Icon: Mail },
-  { href: "/admin/parametres", label: "Paramètres", Icon: Settings },
+const links: { href: string; label: string; Icon: typeof Package; exact?: boolean; permission: Permission }[] = [
+  { href: "/admin", label: "Tableau de bord", Icon: LayoutDashboard, exact: true, permission: "dashboard:read" },
+  { href: "/admin/produits", label: "Produits", Icon: Package, permission: "products:read" },
+  { href: "/admin/collections", label: "Collections", Icon: Layers, permission: "collections:read" },
+  { href: "/admin/commandes", label: "Commandes", Icon: ShoppingCart, permission: "orders:read" },
+  { href: "/admin/livraison", label: "Livraison", Icon: Truck, permission: "delivery:read" },
+  { href: "/admin/newsletter", label: "Newsletter", Icon: Mail, permission: "newsletter:read" },
+  { href: "/admin/parametres", label: "Paramètres", Icon: Settings, permission: "settings:read" },
+  { href: "/admin/securite", label: "Sécurité & 2FA", Icon: ShieldCheck, permission: "security:write" },
+  { href: "/admin/journal", label: "Journal d'audit", Icon: FileClock, permission: "audit:read" },
 ];
+
+function readCsrfCookie() {
+  if (typeof document === "undefined") return "";
+  return (
+    document.cookie
+      .split("; ")
+      .find((entry) => entry.startsWith("__Host-tillaswear_csrf="))
+      ?.split("=")[1] || ""
+  );
+}
 
 export function AdminShell({
   children,
   session,
 }: {
   children: React.ReactNode;
-  session: { name: string; email: string };
+  session: { name: string; email: string; permissions: Permission[] };
 }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -46,7 +60,10 @@ export function AdminShell({
   async function logout() {
     setLoggingOut(true);
     try {
-      await fetch("/api/admin/logout", { method: "POST" });
+      await fetch("/api/admin/logout", {
+        method: "POST",
+        headers: { "x-csrf-token": readCsrfCookie() },
+      });
     } finally {
       window.location.href = "/admin/login";
     }
@@ -54,7 +71,7 @@ export function AdminShell({
 
   const nav = (
     <nav className="flex flex-col gap-0.5">
-      {links.map(({ href, label, Icon, exact }) => {
+      {links.filter(({ permission }) => session.permissions.includes(permission)).map(({ href, label, Icon, exact }) => {
         const active = exact ? pathname === href : pathname.startsWith(href);
         return (
           <Link

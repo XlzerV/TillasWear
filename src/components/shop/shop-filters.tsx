@@ -87,16 +87,16 @@ export function ShopFilters({
   const filterContent = (idPrefix: string) => (
     <div className="space-y-8 lg:grid lg:grid-cols-3 lg:gap-10 lg:space-y-0">
       <div>
-        <h2 className="text-[10px] font-semibold uppercase tracking-[0.16em]">
-          {t("category")}
-        </h2>
+        <h2 className="tagline text-[9px] text-gold">{t("category")}</h2>
         <div className="mt-3 space-y-1">
           <button
             type="button"
             onClick={() => update("category", "")}
             className={cn(
-              "block w-full text-start text-[12px] transition-colors hover:text-cream",
-              !category ? "font-medium text-cream" : "text-muted",
+              "block w-full rounded-lg px-2 py-1.5 text-start text-[12px] transition-colors",
+              !category
+                ? "bg-white/10 font-medium text-white"
+                : "text-white/60 hover:bg-white/5 hover:text-white",
             )}
           >
             {t("all")}
@@ -107,8 +107,10 @@ export function ShopFilters({
               type="button"
               onClick={() => update("category", item)}
               className={cn(
-                "block w-full text-start text-[12px] transition-colors hover:text-cream",
-                category === item ? "font-medium text-cream" : "text-muted",
+                "block w-full rounded-lg px-2 py-1.5 text-start text-[12px] transition-colors",
+                category === item
+                  ? "bg-white/10 font-medium text-white"
+                  : "text-white/60 hover:bg-white/5 hover:text-white",
               )}
             >
               {categoryLabel(item, locale)}
@@ -118,20 +120,18 @@ export function ShopFilters({
       </div>
 
       <div>
-        <h2 className="text-[10px] font-semibold uppercase tracking-[0.16em]">
-          {t("size")}
-        </h2>
-        <div className="mt-3 flex flex-wrap gap-1.5">
+        <h2 className="tagline text-[9px] text-gold">{t("size")}</h2>
+        <div className="mt-3 flex flex-wrap gap-2">
           {SIZES.map((item) => (
             <button
               key={item}
               type="button"
               onClick={() => update("size", size === item ? "" : item)}
               className={cn(
-                "grid h-8 min-w-9 place-items-center border px-2 text-[10px] font-medium transition-colors",
+                "grid h-9 min-w-10 place-items-center rounded-lg border px-2 text-[10px] font-medium uppercase transition-colors",
                 size === item
-                  ? "border-cream bg-cream text-ink"
-                  : "border-line text-muted hover:border-cream/60 hover:text-cream",
+                  ? "border-gold bg-gold text-obsidian"
+                  : "border-hairline text-white/70 hover:border-white/40 hover:text-white",
               )}
               aria-pressed={size === item}
             >
@@ -142,8 +142,8 @@ export function ShopFilters({
       </div>
 
       <form onSubmit={handlePrice}>
-        <h2 className="text-[10px] font-semibold uppercase tracking-[0.16em]">
-          {t("price")} — {"DA"}
+        <h2 className="tagline text-[9px] text-gold">
+          {t("price")} — DA
         </h2>
         <div className="mt-3 flex items-center gap-2">
           <label className="sr-only" htmlFor={`${idPrefix}-min`}>
@@ -157,9 +157,9 @@ export function ShopFilters({
             value={min}
             onChange={(event) => setMin(event.target.value)}
             placeholder={t("min")}
-            className="field h-9 py-1.5 text-[11px]"
+            className="field field-sm rounded-lg"
           />
-          <span className="text-line">—</span>
+          <span className="text-white/40">—</span>
           <label className="sr-only" htmlFor={`${idPrefix}-max`}>
             {t("max")}
           </label>
@@ -171,10 +171,13 @@ export function ShopFilters({
             value={max}
             onChange={(event) => setMax(event.target.value)}
             placeholder={t("max")}
-            className="field h-9 py-1.5 text-[11px]"
+            className="field field-sm rounded-lg"
           />
         </div>
-        <button type="submit" className="btn btn-solid mt-3 w-full !min-h-9 !py-2 text-[9px]">
+        <button
+          type="submit"
+          className="glass-btn mt-3 min-h-9 w-full !py-0 text-[9px]"
+        >
           {t("apply")}
         </button>
       </form>
@@ -183,7 +186,7 @@ export function ShopFilters({
         <button
           type="button"
           onClick={clearAll}
-          className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.12em] text-muted underline decoration-line underline-offset-4 transition-colors hover:text-cream"
+          className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.12em] text-white/60 underline decoration-white/25 underline-offset-4 transition-colors hover:text-white"
         >
           <X className="size-3" />
           {t("clear")}
@@ -194,27 +197,27 @@ export function ShopFilters({
 
   return (
     <>
-      <div className="mb-8 flex items-center justify-between gap-4 border-y border-line py-3">
+      <div className="mb-8 flex items-center justify-between gap-4 border-y border-hairline py-3">
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.12em] lg:hidden"
+          className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-white lg:hidden"
         >
-          <SlidersHorizontal className="size-3.5" strokeWidth={1.5} />
+          <SlidersHorizontal className="size-3.5 text-gold" strokeWidth={1.5} />
           {t("filter")}
           {activeCount > 0 && (
-            <span className="grid size-4 place-items-center bg-accent text-[9px] text-ink">
+            <span className="grid size-4 place-items-center rounded-full bg-gold text-[9px] text-obsidian">
               {activeCount}
             </span>
           )}
         </button>
-        <p className="hidden text-[10px] uppercase tracking-[0.12em] text-muted lg:block">
+        <p className="hidden text-[10px] uppercase tracking-[0.12em] text-white/55 lg:block">
           {t("results", { count: resultCount })}
         </p>
         <div className="flex items-center gap-2">
           <label
             htmlFor="sort"
-            className="hidden text-[9px] uppercase tracking-[0.12em] text-muted sm:block"
+            className="hidden text-[9px] uppercase tracking-[0.12em] text-white/55 sm:block"
           >
             {t("sort")}
           </label>
@@ -222,7 +225,7 @@ export function ShopFilters({
             id="sort"
             value={sort}
             onChange={(event) => update("sort", event.target.value)}
-            className="border border-line bg-transparent py-1.5 ps-2 pe-7 text-[10px] uppercase tracking-[0.08em] text-cream focus:border-accent focus:outline-none"
+            className="rounded-lg border border-hairline bg-slate-900 py-2 ps-3 pe-8 text-[10px] uppercase tracking-[0.08em] text-white focus:border-gold focus:outline-none"
           >
             <option value="newest">{t("newest")}</option>
             <option value="price-asc">{t("priceAsc")}</option>
@@ -232,11 +235,11 @@ export function ShopFilters({
         </div>
       </div>
 
-      <div className="hidden border-b border-line py-6 lg:block">{filterContent("filter-desktop")}</div>
+      <div className="hidden border-b border-hairline py-6 lg:block">{filterContent("filter-desktop")}</div>
 
       <div
         className={cn(
-          "fixed inset-0 z-[75] bg-ink/45 transition-opacity lg:hidden",
+          "fixed inset-0 z-[75] bg-obsidian/70 backdrop-blur-sm transition-opacity lg:hidden",
           open ? "opacity-100" : "pointer-events-none opacity-0",
         )}
         onClick={() => setOpen(false)}
@@ -244,7 +247,7 @@ export function ShopFilters({
       />
       <div
         className={cn(
-          "fixed inset-y-0 start-0 z-[76] w-[86%] max-w-sm overflow-y-auto border-e border-line bg-ink p-5 shadow-2xl transition-transform duration-300 lg:hidden",
+          "fixed inset-y-0 start-0 z-[76] w-[86%] max-w-sm overflow-y-auto border-e border-hairline bg-obsidian p-5 shadow-2xl transition-transform duration-300 lg:hidden",
           open ? "translate-x-0" : "-translate-x-full rtl:translate-x-full",
         )}
         role="dialog"
@@ -252,11 +255,17 @@ export function ShopFilters({
         aria-label={t("filter")}
       >
         <div className="mb-8 flex items-center justify-between">
-          <p className="display text-lg text-cream">{t("filter")}</p>
+          <div>
+            <p className="display text-xl text-white">{t("filter")}</p>
+            <span className="mt-2 inline-flex h-1 w-16 overflow-hidden rounded-full" aria-hidden="true">
+              <span className="w-1/2 bg-forest" />
+              <span className="w-1/2 bg-gold" />
+            </span>
+          </div>
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="grid size-9 place-items-center border border-line text-cream/70 transition-colors hover:border-cream hover:text-cream"
+            className="grid size-9 place-items-center rounded-lg border border-hairline text-white/70 transition-colors hover:border-gold hover:text-gold"
             aria-label={t("closeFilters")}
           >
             <X className="size-4" />

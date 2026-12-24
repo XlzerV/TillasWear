@@ -6,10 +6,17 @@ import path from "node:path";
 import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { z } from "zod";
-import { requireAdmin } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
+import { logAudit } from "@/lib/audit";
+import {
+  adminCollectionSchema,
+  adminIdSchema,
+  adminProductSchema,
+  adminSettingsSchema,
+  orderStatusSchema,
+} from "@/lib/validation";
 import { prisma } from "@/lib/prisma";
-import { getWilayaName } from "@/lib/algeria";
+import { getWilayaName, wilayas } from "@/lib/algeria";
 import { slugify, stringifyArray } from "@/lib/utils";
 
 export type FormState = { error?: string; success?: string };
@@ -78,17 +85,7 @@ function emptyToNull(value: FormDataEntryValue | null) {
   return text ? text : null;
 }
 
-const productSchema = z.object({
-  name: z.string().trim().min(2, "Nom trop court").max(140),
-  nameAr: z.string().trim().max(140).default(""),
-  description: z.string().trim().max(8000).default(""),
-  descriptionAr: z.string().trim().max(8000).default(""),
-  category: z.string().trim().min(1, "Catégorie requise").max(80),
-  price: z.coerce.number().int().min(0).max(10_000_000),
-  stock: z.coerce.number().int().min(0).max(100_000),
-  visible: z.coerce.boolean(),
-  featured: z.coerce.boolean(),
-});
+const closedOrderStatuses = ["cancelled", "returned"];
 
 function parseBoolean(value: FormDataEntryValue | null) {
   return value === "on" || value === "true" || value === "1";
@@ -98,19 +95,24 @@ export async function saveProduct(
   _previous: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  await requireAdmin();
+  const session = await requirePermission("products:write");
   const id = emptyToNull(formData.get("id"));
 
-  const parsed = productSchema.safeParse({
+  const parsed = adminProductSchema.safeParse({
+    slug: slugify(String(formData.get("slug") || "")) || slugify(String(formData.get("name") || "")),
     name: formData.get("name"),
     nameAr: formData.get("nameAr") || "",
     description: formData.get("description") || "",
     descriptionAr: formData.get("descriptionAr") || "",
     category: formData.get("category"),
     price: formData.get("price"),
+    compareAtPrice: emptyToNull(formData.get("compareAtPrice")),
     stock: formData.get("stock"),
     visible: parseBoolean(formData.get("visible")),
     featured: parseBoolean(formData.get("featured")),
+    images: [],
+    sizes: [],
+    colors: [],
   });
 
   if (!parsed.success) {
@@ -133,10 +135,6 @@ export async function saveProduct(
     ),
   );
 
-  const compareAt = formData.get("compareAtPrice");
-  const compareAtPrice =
-    compareAt && String(compareAt).trim() ? Math.max(0, Number(compareAt) || 0) : null;
-
   let images: string[];
   try {
     images = await collectImages(formData);
@@ -148,19 +146,15 @@ export async function saveProduct(
     return { error: "Ajoutez au moins une image." };
   }
 
-  const slug =
-    slugify(String(formData.get("slug") || "")) || slugify(parsed.data.name);
-  if (!slug) return { error: "Le slug est invalide." };
-
   const payload = {
     name: parsed.data.name,
     nameAr: parsed.data.nameAr,
-    slug,
+    slug: parsed.data.slug,
     description: parsed.data.description,
     descriptionAr: parsed.data.descriptionAr,
     category: parsed.data.category,
     price: parsed.data.price,
-    compareAtPrice,
+    compareAtPrice: parsed.data.compareAtPrice,
     images: stringifyArray(images),
     sizes: stringifyArray(sizes),
     colors: stringifyArray(colors),
@@ -169,11 +163,13 @@ export async function saveProduct(
     featured: parsed.data.featured,
   };
 
+  let productId = id;
   try {
     if (id) {
       await prisma.product.update({ where: { id }, data: payload });
     } else {
-      await prisma.product.create({ data: payload });
+      const created = await prisma.product.create({ data: payload });
+      productId = created.id;
     }
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
@@ -183,6 +179,14 @@ export async function saveProduct(
     return { error: "Impossible d'enregistrer le produit." };
   }
 
+  await logAudit({
+    actor: session,
+    action: id ? "admin.product.update" : "admin.product.create",
+    entityType: "product",
+    entityId: productId || "",
+    metadata: { slug: payload.slug, price: payload.price, stock: payload.stock },
+  });
+
   revalidatePath("/admin/produits");
   revalidatePath("/fr/boutique");
   revalidatePath("/ar/boutique");
@@ -190,10 +194,16 @@ export async function saveProduct(
 }
 
 export async function deleteProduct(formData: FormData) {
-  await requireAdmin();
-  const id = String(formData.get("id") || "");
-  if (!id) return;
-  await prisma.product.delete({ where: { id } });
+  const session = await requirePermission("products:write");
+  const parsed = adminIdSchema.safeParse(formData.get("id") || "");
+  if (!parsed.success) return;
+  await prisma.product.delete({ where: { id: parsed.data } });
+  await logAudit({
+    actor: session,
+    action: "admin.product.delete",
+    entityType: "product",
+    entityId: parsed.data,
+  });
   revalidatePath("/admin/produits");
   revalidatePath("/fr/boutique");
   revalidatePath("/ar/boutique");
@@ -201,38 +211,42 @@ export async function deleteProduct(formData: FormData) {
 }
 
 export async function toggleProduct(formData: FormData) {
-  await requireAdmin();
-  const id = String(formData.get("id") || "");
-  const product = await prisma.product.findUnique({ where: { id } });
+  const session = await requirePermission("products:write");
+  const parsed = adminIdSchema.safeParse(formData.get("id") || "");
+  if (!parsed.success) return;
+  const product = await prisma.product.findUnique({ where: { id: parsed.data } });
   if (!product) return;
   await prisma.product.update({
-    where: { id },
+    where: { id: parsed.data },
     data: { visible: !product.visible },
+  });
+  await logAudit({
+    actor: session,
+    action: "admin.product.toggle",
+    entityType: "product",
+    entityId: parsed.data,
+    metadata: { visible: !product.visible },
   });
   revalidatePath("/admin/produits");
   revalidatePath("/fr/boutique");
   revalidatePath("/ar/boutique");
 }
 
-const collectionSchema = z.object({
-  title: z.string().trim().min(2, "Titre trop court").max(140),
-  titleAr: z.string().trim().max(140).default(""),
-  description: z.string().trim().max(4000).default(""),
-  descriptionAr: z.string().trim().max(4000).default(""),
-  position: z.coerce.number().int().min(0).max(100),
-});
-
 export async function saveCollection(
   _previous: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  await requireAdmin();
+  const session = await requirePermission("collections:write");
   const id = emptyToNull(formData.get("id"));
-  const parsed = collectionSchema.safeParse({
+  const parsed = adminCollectionSchema.safeParse({
+    slug: slugify(String(formData.get("slug") || "")) || slugify(String(formData.get("title") || "")),
     title: formData.get("title"),
     titleAr: formData.get("titleAr") || "",
     description: formData.get("description") || "",
     descriptionAr: formData.get("descriptionAr") || "",
+    images: [],
+    featuredProductId: emptyToNull(formData.get("featuredProductId")),
+    visible: parseBoolean(formData.get("visible")),
     position: formData.get("position") || 0,
   });
 
@@ -249,27 +263,25 @@ export async function saveCollection(
 
   if (images.length === 0) return { error: "Ajoutez au moins une image à la collection." };
 
-  const slug =
-    slugify(String(formData.get("slug") || "")) || slugify(parsed.data.title);
-  if (!slug) return { error: "Le slug est invalide." };
-
   const payload = {
     title: parsed.data.title,
     titleAr: parsed.data.titleAr,
-    slug,
+    slug: parsed.data.slug,
     description: parsed.data.description,
     descriptionAr: parsed.data.descriptionAr,
     images: stringifyArray(images),
-    featuredProductId: emptyToNull(formData.get("featuredProductId")),
-    visible: parseBoolean(formData.get("visible")),
+    featuredProductId: parsed.data.featuredProductId,
+    visible: parsed.data.visible,
     position: parsed.data.position,
   };
 
+  let collectionId = id;
   try {
     if (id) {
       await prisma.collection.update({ where: { id }, data: payload });
     } else {
-      await prisma.collection.create({ data: payload });
+      const created = await prisma.collection.create({ data: payload });
+      collectionId = created.id;
     }
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
@@ -279,6 +291,14 @@ export async function saveCollection(
     return { error: "Impossible d'enregistrer la collection." };
   }
 
+  await logAudit({
+    actor: session,
+    action: id ? "admin.collection.update" : "admin.collection.create",
+    entityType: "collection",
+    entityId: collectionId || "",
+    metadata: { slug: payload.slug },
+  });
+
   revalidatePath("/admin/collections");
   revalidatePath("/fr");
   revalidatePath("/ar");
@@ -286,26 +306,31 @@ export async function saveCollection(
 }
 
 export async function deleteCollection(formData: FormData) {
-  await requireAdmin();
-  const id = String(formData.get("id") || "");
-  if (!id) return;
-  await prisma.collection.delete({ where: { id } });
+  const session = await requirePermission("collections:write");
+  const parsed = adminIdSchema.safeParse(formData.get("id") || "");
+  if (!parsed.success) return;
+  await prisma.collection.delete({ where: { id: parsed.data } });
+  await logAudit({
+    actor: session,
+    action: "admin.collection.delete",
+    entityType: "collection",
+    entityId: parsed.data,
+  });
   revalidatePath("/admin/collections");
   revalidatePath("/fr");
   revalidatePath("/ar");
   redirect("/admin/collections?success=supprimee");
 }
 
-const orderStatuses = ["new", "confirmed", "shipped", "delivered", "returned", "cancelled"];
-const closedOrderStatuses = ["cancelled", "returned"];
-
 export async function updateOrderStatus(formData: FormData) {
-  await requireAdmin();
-  const id = String(formData.get("id") || "");
-  const status = String(formData.get("status") || "");
-  if (!id || !orderStatuses.includes(status)) {
+  const session = await requirePermission("orders:write");
+  const idParse = adminIdSchema.safeParse(formData.get("id") || "");
+  const statusParse = orderStatusSchema.safeParse(formData.get("status"));
+  if (!idParse.success || !statusParse.success) {
     redirect("/admin/commandes");
   }
+  const id = idParse.data;
+  const status = statusParse.data;
 
   let failure: "missing" | "stock" | "conflict" | null = null;
 
@@ -363,6 +388,14 @@ export async function updateOrderStatus(formData: FormData) {
     }
   }
 
+  await logAudit({
+    actor: session,
+    action: "admin.order.status",
+    entityType: "order",
+    entityId: id,
+    metadata: { status },
+  });
+
   revalidatePath("/admin/commandes");
   revalidatePath(`/admin/commandes/${id}`);
   revalidatePath("/admin");
@@ -374,12 +407,20 @@ export async function updateOrderStatus(formData: FormData) {
 }
 
 export async function saveDeliveryFees(formData: FormData) {
-  await requireAdmin();
-  const updates: { wilayaCode: number; homeFee: number; deskFee: number; active: boolean }[] = [];
+  const session = await requirePermission("delivery:write");
+  const updates: {
+    wilayaCode: number;
+    parentWilayaCode: number | null;
+    homeFee: number;
+    deskFee: number;
+    active: boolean;
+  }[] = [];
 
-  for (let code = 1; code <= 58; code += 1) {
+  for (const wilaya of wilayas) {
+    const code = wilaya.code;
     updates.push({
       wilayaCode: code,
+      parentWilayaCode: wilaya.parentWilayaCode,
       homeFee: Math.max(0, readNumber(formData.get(`home-${code}`))),
       deskFee: Math.max(0, readNumber(formData.get(`desk-${code}`))),
       active: parseBoolean(formData.get(`active-${code}`)),
@@ -390,11 +431,23 @@ export async function saveDeliveryFees(formData: FormData) {
     updates.map((fee) =>
       prisma.deliveryFee.upsert({
         where: { wilayaCode: fee.wilayaCode },
-        update: { homeFee: fee.homeFee, deskFee: fee.deskFee, active: fee.active },
+        update: {
+          homeFee: fee.homeFee,
+          deskFee: fee.deskFee,
+          active: fee.active,
+          parentWilayaCode: fee.parentWilayaCode,
+        },
         create: { ...fee, wilayaName: getWilayaName(fee.wilayaCode) },
       }),
     ),
   );
+
+  await logAudit({
+    actor: session,
+    action: "admin.delivery.update",
+    entityType: "delivery",
+    metadata: { wilayas: updates.length },
+  });
 
   revalidatePath("/admin/livraison");
   revalidatePath("/fr/checkout");
@@ -402,36 +455,13 @@ export async function saveDeliveryFees(formData: FormData) {
   redirect("/admin/livraison?success=1");
 }
 
-const settingsSchema = z.object({
-  announcement: z.string().trim().min(1, "Annonce requise").max(300),
-  announcementAr: z.string().trim().max(300).default(""),
-  freeShippingThreshold: z.coerce.number().int().min(1).max(20),
-  whatsappNumber: z.string().trim().min(6, "Numéro WhatsApp invalide").max(30),
-  contactEmail: z.string().trim().email("Email de contact invalide"),
-  contactPhone: z.string().trim().max(30),
-  ownerEmail: z.string().trim().email("Email propriétaire invalide"),
-  socialFacebook: z.string().trim().max(300),
-  socialInstagram: z.string().trim().max(300),
-  socialTwitter: z.string().trim().max(300),
-  socialTiktok: z.string().trim().max(300),
-  facebookPixel: z.string().trim().max(100),
-  tiktokPixel: z.string().trim().max(100),
-  telegramBotToken: z.string().trim().max(300),
-  telegramChatId: z.string().trim().max(100),
-  metaTitle: z.string().trim().max(200),
-  metaDescription: z.string().trim().max(400),
-  defaultHomeFee: z.coerce.number().int().min(0).max(100000),
-  defaultDeskFee: z.coerce.number().int().min(0).max(100000),
-  dtfFee: z.coerce.number().int().min(0).max(100000),
-});
-
 export async function saveSettings(
   _previous: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  await requireAdmin();
+  const session = await requirePermission("settings:write");
   const raw = Object.fromEntries(formData.entries());
-  const parsed = settingsSchema.safeParse(raw);
+  const parsed = adminSettingsSchema.safeParse(raw);
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message || "Champs invalides." };
   }
@@ -454,14 +484,28 @@ export async function saveSettings(
     return { error: "Impossible d'enregistrer les paramètres." };
   }
 
+  await logAudit({
+    actor: session,
+    action: "admin.settings.update",
+    entityType: "setting",
+    entityId: "1",
+    metadata: { dtfFee: parsed.data.dtfFee, announcementEnabled: parsed.data.announcementEnabled },
+  });
+
   revalidatePath("/", "layout");
   redirect("/admin/parametres?success=1");
 }
 
 export async function deleteSubscriber(formData: FormData) {
-  await requireAdmin();
-  const id = String(formData.get("id") || "");
-  if (!id) return;
-  await prisma.newsletterSubscriber.delete({ where: { id } });
+  const session = await requirePermission("newsletter:write");
+  const parsed = adminIdSchema.safeParse(formData.get("id") || "");
+  if (!parsed.success) return;
+  await prisma.newsletterSubscriber.delete({ where: { id: parsed.data } });
+  await logAudit({
+    actor: session,
+    action: "admin.subscriber.delete",
+    entityType: "newsletterSubscriber",
+    entityId: parsed.data,
+  });
   revalidatePath("/admin/newsletter");
 }

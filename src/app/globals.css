@@ -17,8 +17,11 @@
   --forest: #0d5c34;
   --gold: #d4af37;
   --white: #ffffff;
+  --cream: #ffffff;
   --muted: rgba(255, 255, 255, 0.65);
   --hairline: rgba(255, 255, 255, 0.12);
+  --success: #5ad18a;
+  --danger: #ef6b6b;
   --glass-bg: rgba(255, 255, 255, 0.08);
   --glass-border: rgba(255, 255, 255, 0.25);
   --radius-button: 8px;
@@ -38,8 +41,18 @@
   --color-slate-600: var(--slate-600);
   --color-forest: var(--forest);
   --color-gold: var(--gold);
+  --color-ink: var(--obsidian);
+  --color-ink-soft: var(--slate-900);
+  --color-cream: var(--cream);
+  --color-cream-deep: #f3f1ec;
+  --color-accent: var(--gold);
+  --color-accent-deep: var(--forest);
+  --color-surface: var(--slate-900);
+  --color-line: var(--hairline);
   --color-muted: var(--muted);
   --color-hairline: var(--hairline);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
   --font-display: "Archivo Variable", "Archivo", sans-serif;
   --font-body: "Inter Variable", "Inter", "Noto Sans Arabic", sans-serif;
   --radius-button: var(--radius-button);
@@ -235,6 +248,46 @@ body {
   border-color: var(--gold);
 }
 
+/* ── Form primitives used across checkout, filters and tracking ── */
+.field {
+  width: 100%;
+  min-height: 40px;
+  padding: 10px 14px;
+  border-radius: var(--radius-input);
+  background: var(--slate-900);
+  border: 1px solid var(--hairline);
+  color: var(--white);
+  font-size: 14px;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+.field-sm {
+  min-height: 36px;
+  padding: 6px 10px;
+  font-size: 11px;
+}
+.field::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+.field:focus {
+  border-color: var(--gold);
+  outline: none;
+}
+.label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.text-success {
+  color: var(--success);
+}
+.text-danger {
+  color: var(--danger);
+}
+
 /* ── Surfaces & motion ──────────────────────────────────────── */
 .surface {
   background: var(--slate-900);
@@ -319,7 +372,14 @@ body {
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 8px; }
 .btn-solid { background: var(--white); color: var(--obsidian); padding: 12px 20px; }
 .btn-ghost { background: rgba(255,255,255,.08); border: 1px solid var(--hairline); padding: 12px 20px; color: var(--white); }
-.admin-scope { background: #f3f1ec; color: #0b0b0b; }
+.admin-scope {
+  --cream: #f3f1ec;
+  --obsidian: #0b0b0b;
+  --muted: rgba(11, 11, 11, 0.58);
+  --hairline: rgba(11, 11, 11, 0.14);
+  background: #f3f1ec;
+  color: #0b0b0b;
+}
 .admin-input { width: 100%; min-height: 42px; padding: 0 12px; border: 1px solid #d6d3cc; border-radius: 8px; background: #fff; color: #0b0b0b; }
 .admin-label { display: block; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
 .text-highlight, .text-accent { color: var(--gold); }

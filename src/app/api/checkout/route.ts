@@ -10,6 +10,7 @@ import {
 } from "@/lib/algeria";
 import { generateOrderNumber, parseJsonArray } from "@/lib/utils";
 import { notifyOwner } from "@/lib/notifications";
+import { verifyTurnstile } from "@/lib/turnstile";
 
 export const runtime = "nodejs";
 
@@ -33,7 +34,13 @@ export async function POST(request: Request) {
   }
 
   const data = parsed.data;
-  const limit = checkRateLimit(
+  if (!(await verifyTurnstile(data.turnstileToken, request))) {
+    return NextResponse.json(
+      { error: "Vérification de sécurité échouée. Réessayez." },
+      { status: 400, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+  const limit = await checkRateLimit(
     `checkout:${ip}:${data.phone}`,
     5,
     10 * 60 * 1000,
@@ -156,6 +163,7 @@ export async function POST(request: Request) {
           phone: data.phone,
           email: data.email || "",
           wilayaCode: data.wilayaCode,
+          parentWilayaCode: wilaya.parentWilayaCode,
           wilayaName: wilaya.name,
           commune,
           address: data.address,

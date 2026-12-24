@@ -12,6 +12,8 @@ import { Footer } from "@/components/site/footer";
 import { IntroSplash } from "@/components/site/intro-splash";
 import { CartProvider } from "@/components/cart/cart-provider";
 import { CartDrawer } from "@/components/cart/cart-drawer";
+import { getCspNonce } from "@/lib/nonce";
+import { CspNonceProvider } from "@/components/ui/csp-nonce";
 
 type Props = {
   children: React.ReactNode;
@@ -106,6 +108,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   const settings = await getSettings();
   const tNav = await getTranslations("nav");
   const dir = locale === "ar" ? "rtl" : "ltr";
+  const nonce = await getCspNonce();
 
   return (
     <html lang={locale} dir={dir}>
@@ -116,15 +119,17 @@ export default async function LocaleLayout({ children, params }: Props) {
         >
           {tNav("home")}
         </a>
-        <NextIntlClientProvider messages={messages}>
-          <CartProvider>
-            <IntroSplash />
-            <Header />
-            <main id="main-content">{children}</main>
-            <Footer settings={settings} />
-            <CartDrawer freeShippingThreshold={settings.freeShippingThreshold} />
-          </CartProvider>
-        </NextIntlClientProvider>
+        <CspNonceProvider nonce={nonce}>
+          <NextIntlClientProvider messages={messages}>
+            <CartProvider>
+              <IntroSplash />
+              <Header />
+              <main id="main-content">{children}</main>
+              <Footer settings={settings} />
+              <CartDrawer freeShippingThreshold={settings.freeShippingThreshold} />
+            </CartProvider>
+          </NextIntlClientProvider>
+        </CspNonceProvider>
       </body>
     </html>
   );

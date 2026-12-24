@@ -88,7 +88,7 @@ export function AddToCart({
             <div className="flex items-center justify-between">
               <legend className="label !mb-0">{t("sizes")}</legend>
               {size && (
-                <span className="text-[10px] uppercase tracking-[0.14em] text-accent">
+                <span className="text-[10px] uppercase tracking-[0.14em] text-gold">
                   {size}
                 </span>
               )}
@@ -104,10 +104,10 @@ export function AddToCart({
                   }}
                   aria-pressed={size === item}
                   className={cn(
-                    "grid h-10 min-w-11 place-items-center border px-3 text-[11px] font-medium uppercase transition-colors duration-300",
+                    "grid h-10 min-w-11 place-items-center rounded-lg border px-3 text-[11px] font-medium uppercase transition-colors duration-300",
                     size === item
-                      ? "border-cream bg-cream text-ink"
-                      : "border-line text-cream/75 hover:border-cream/60 hover:text-cream",
+                      ? "border-gold bg-gold text-obsidian"
+                      : "border-hairline text-white/75 hover:border-white/40 hover:text-white",
                   )}
                 >
                   {item}
@@ -131,10 +131,10 @@ export function AddToCart({
                   }}
                   aria-pressed={color === item}
                   className={cn(
-                    "border px-3 py-2 text-[10px] font-medium uppercase tracking-[0.1em] transition-colors duration-300",
+                    "rounded-lg border px-3 py-2 text-[10px] font-medium uppercase tracking-[0.1em] transition-colors duration-300",
                     color === item
-                      ? "border-cream bg-cream text-ink"
-                      : "border-line text-muted hover:border-cream/60 hover:text-cream",
+                      ? "border-gold bg-gold text-obsidian"
+                      : "border-hairline text-white/60 hover:border-white/40 hover:text-white",
                   )}
                 >
                   {item}
@@ -159,16 +159,16 @@ export function AddToCart({
                   onClick={() => setDtf(option.value)}
                   aria-pressed={active}
                   className={cn(
-                    "flex flex-col items-start gap-1 rounded-lg border px-3 py-2.5 text-start transition-colors duration-300",
+                    "flex flex-col items-start gap-1 rounded-[10px] border px-3 py-2.5 text-start transition-colors duration-300",
                     active
-                      ? "border-accent bg-white/10 text-cream"
-                      : "border-line text-cream/70 hover:border-cream/50 hover:text-cream",
+                      ? "border-gold bg-white/10 text-white"
+                      : "border-hairline text-white/70 hover:border-white/40 hover:text-white",
                   )}
                 >
                   <span className="text-[11px] font-semibold uppercase tracking-[0.06em]">
                     {option.label}
                   </span>
-                  <span className="text-[10px] text-muted">{option.hint}</span>
+                  <span className="text-[10px] text-white/55">{option.hint}</span>
                 </button>
               );
             })}
@@ -177,17 +177,17 @@ export function AddToCart({
 
         <div>
           <p className="label">{t("quantity")}</p>
-          <div className="flex w-fit items-center border border-line">
+          <div className="flex w-fit items-center rounded-lg border border-hairline">
             <button
               type="button"
               onClick={() => setQuantity((value) => Math.max(1, value - 1))}
               disabled={quantity <= 1 || soldOut}
-              className="grid size-10 place-items-center text-cream/70 transition-colors hover:bg-surface-2 hover:text-cream disabled:opacity-30"
+              className="grid size-10 place-items-center rounded-s-lg text-white/70 transition-colors hover:bg-slate-800 hover:text-white disabled:opacity-30"
               aria-label="−"
             >
               <Minus className="size-3.5" />
             </button>
-            <span className="w-10 text-center text-sm tabular-nums">{quantity}</span>
+            <span className="w-10 text-center text-sm tabular-nums text-white">{quantity}</span>
             <button
               type="button"
               onClick={() =>
@@ -196,7 +196,7 @@ export function AddToCart({
                 )
               }
               disabled={soldOut || (product.stock > 0 && quantity >= product.stock)}
-              className="grid size-10 place-items-center text-cream/70 transition-colors hover:bg-surface-2 hover:text-cream disabled:opacity-30"
+              className="grid size-10 place-items-center rounded-e-lg text-white/70 transition-colors hover:bg-slate-800 hover:text-white disabled:opacity-30"
               aria-label="+"
             >
               <Plus className="size-3.5" />
@@ -218,7 +218,7 @@ export function AddToCart({
             type="button"
             onClick={() => add()}
             disabled={soldOut}
-            className="btn btn-solid w-full"
+            className="btn-primary w-full"
           >
             <ShoppingBag className="size-4" strokeWidth={1.5} />
             {soldOut ? t("outOfStock") : t("addToCart")}
@@ -227,7 +227,7 @@ export function AddToCart({
             type="button"
             onClick={() => add(true)}
             disabled={soldOut}
-            className="btn btn-outline w-full"
+            className="glass-btn w-full"
           >
             {t("buyNow")}
           </button>
@@ -237,29 +237,29 @@ export function AddToCart({
           {tc("itemAdded")}
         </p>
 
-        <div className="grid grid-cols-2 gap-3 border-y border-line py-4">
+        <div className="grid grid-cols-2 gap-3 border-y border-hairline py-4">
           <div className="flex items-start gap-2">
-            <Truck className="mt-0.5 size-4 shrink-0 text-accent" strokeWidth={1.5} />
+            <Truck className="mt-0.5 size-4 shrink-0 text-gold" strokeWidth={1.5} />
             <div>
-              <p className="text-[10px] font-medium uppercase tracking-[0.08em]">
+              <p className="text-[10px] font-medium uppercase tracking-[0.08em] text-white">
                 {t("deliveryInfo")}
               </p>
-              <p className="mt-0.5 text-[10px] text-muted">toutes les wilayas</p>
+              <p className="mt-0.5 text-[10px] text-white/60">toutes les wilayas</p>
             </div>
           </div>
           <div className="flex items-start gap-2">
-            <ShoppingBag className="mt-0.5 size-4 shrink-0 text-accent" strokeWidth={1.5} />
+            <ShoppingBag className="mt-0.5 size-4 shrink-0 text-gold" strokeWidth={1.5} />
             <div>
-              <p className="text-[10px] font-medium uppercase tracking-[0.08em]">
+              <p className="text-[10px] font-medium uppercase tracking-[0.08em] text-white">
                 {t("cod")}
               </p>
-              <p className="mt-0.5 text-[10px] text-muted">DZD</p>
+              <p className="mt-0.5 text-[10px] text-white/60">DZD</p>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-ink/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-hairline bg-obsidian/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md lg:hidden">
         {error && (
           <p className="mb-2 text-[10px] font-medium text-danger" role="alert">
             {error}
@@ -267,19 +267,19 @@ export function AddToCart({
         )}
         <div className="flex items-center gap-3">
           <div className="min-w-0">
-            <p className="brand-latin text-[7px] text-accent">{t("label")}</p>
-            <p className="mt-0.5 truncate text-[10px] font-medium uppercase tracking-[0.06em] text-cream">
+            <p className="tagline text-[7px] text-gold">{t("label")}</p>
+            <p className="mt-0.5 truncate text-[10px] font-medium uppercase tracking-[0.06em] text-white">
               {name}
             </p>
           </div>
-          <p className="ms-auto hidden shrink-0 text-[11px] text-cream/80 sm:block">
+          <p className="ms-auto hidden shrink-0 text-[11px] text-white/80 sm:block">
             {formatPrice(unitPrice, currency)}
           </p>
           <button
             type="button"
             onClick={orderNow}
             disabled={soldOut}
-            className="btn btn-solid ms-auto min-h-11 shrink-0 px-4 text-[9px] sm:ms-0"
+            className="btn-primary ms-auto min-h-11 shrink-0 rounded-lg px-4 text-[9px] sm:ms-0"
           >
             {soldOut ? t("outOfStock") : t("order")}
           </button>

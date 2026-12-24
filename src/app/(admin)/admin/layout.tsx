@@ -7,6 +7,8 @@ import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
 import "@fontsource/inter/700.css";
 import "@/app/globals.css";
+import { getCspNonce } from "@/lib/nonce";
+import { CspNonceProvider } from "@/components/ui/csp-nonce";
 
 export const metadata: Metadata = {
   title: {
@@ -22,10 +24,13 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
-export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
+export default async function AdminRootLayout({ children }: { children: React.ReactNode }) {
+  const nonce = await getCspNonce();
   return (
     <html lang="fr" dir="ltr">
-      <body className="admin-scope min-h-screen bg-[#f3f1ec] text-[#0b0b0b]">{children}</body>
+      <body className="admin-scope min-h-screen bg-[#f3f1ec] text-[#0b0b0b]">
+        <CspNonceProvider nonce={nonce}>{children}</CspNonceProvider>
+      </body>
     </html>
   );
 }

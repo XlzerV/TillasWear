@@ -7,9 +7,7 @@ import { ProductCard } from "@/components/shop/product-card";
 import { ShopFilters } from "@/components/shop/shop-filters";
 import { NewsletterForm } from "@/components/site/newsletter-form";
 import { Reveal } from "@/components/site/reveal";
-import { SectionTitle } from "@/components/brand/section-title";
-import { DiamondRow } from "@/components/brand/diamond-row";
-import { GoldDivider } from "@/components/brand/gold-divider";
+import { TwoToneBar } from "@/components/ui/two-tone-bar";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -64,14 +62,16 @@ export default async function ShopPage({ params, searchParams }: Props) {
   );
 
   return (
-    <section className="container-wide pb-20 pt-12 sm:pt-16 lg:pb-28">
+    <section className="container-wide pb-24 pt-14 lg:pb-32 lg:pt-20">
       <Reveal>
-        <div className="grid gap-8 border-b border-line pb-9 md:grid-cols-12 md:items-end">
+        <div className="grid gap-8 border-b border-hairline pb-10 md:grid-cols-12 md:items-end">
           <div className="md:col-span-7">
-            <SectionTitle label={t("eyebrow")} title={t("title")} as="h1" />
+            <p className="tagline text-[10px] text-white/55">{t("eyebrow")}</p>
+            <h1 className="display display-md mt-4 text-white">{t("title")}</h1>
+            <TwoToneBar className="mt-6" />
           </div>
           <div className="md:col-span-5">
-            <p className="max-w-sm text-sm leading-relaxed text-muted md:ms-auto md:text-end">
+            <p className="max-w-sm text-sm leading-relaxed text-white/65 md:ms-auto md:text-end">
               {t("intro")}
             </p>
           </div>
@@ -82,38 +82,44 @@ export default async function ShopPage({ params, searchParams }: Props) {
 
       {products.length === 0 ? (
         <Reveal>
-          <div className="mt-12 border border-line bg-surface">
-            <div className="grid gap-10 p-6 sm:p-10 lg:grid-cols-12 lg:items-center lg:p-14">
+          <div className="surface mt-8 rounded-[18px] p-6 sm:p-10 lg:p-14">
+            <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-5">
-                <div className="relative flex aspect-square max-w-[300px] items-center justify-center border border-line">
-                  <DiamondRow count={5} size="md" className="absolute top-1/2 -translate-y-1/2" />
-                  <span className="absolute -bottom-3 start-5 bg-ink px-2 brand-latin text-[8px] text-accent">
-                    {locale === "ar" ? "المجموعة 01" : "Collection 01"}
+                <div className="relative flex aspect-square max-w-[300px] items-center justify-center rounded-[18px] border border-hairline bg-slate-800/60">
+                  <TwoToneBar className="absolute top-1/2 -translate-y-1/2 scale-150" />
+                  <span className="tagline absolute -bottom-3 start-5 bg-obsidian px-3 py-1 text-[8px] text-gold">
+                    DJURDJURA 01
                   </span>
                 </div>
               </div>
               <div className="lg:col-span-7">
-                <p className="brand-latin text-[8px] text-accent">DJURDJURA 01</p>
-                <p className="display mt-4 text-[clamp(1.7rem,3.8vw,3.2rem)] text-cream">
+                <p className="tagline text-[9px] text-gold">DJURDJURA 01</p>
+                <p className="display mt-4 text-[clamp(1.7rem,3.8vw,3.2rem)] text-white">
                   {t("empty")}
                 </p>
-                <GoldDivider className="mt-5 max-w-xs" />
-                <p className="mt-4 max-w-lg text-sm leading-relaxed text-muted">
+                <TwoToneBar className="mt-5" />
+                <p className="mt-4 max-w-lg text-sm leading-relaxed text-white/65">
                   {t("emptyHint")}
                 </p>
                 <div className="mt-7 max-w-md">
                   <NewsletterForm light />
                 </div>
-                <Link href="/" className="btn btn-ghost mt-5">
+                <Link href="/" className="glass-btn mt-5">
                   {locale === "ar" ? "العودة إلى الرئيسية" : "Retour à l'accueil"}
-                  <ArrowRight className="size-4 rtl:rotate-180" strokeWidth={1.4} />
+                  <span className="arrow" aria-hidden="true">
+                    <ArrowRight className="size-4 rtl:rotate-180" />
+                  </span>
                 </Link>
               </div>
             </div>
           </div>
         </Reveal>
       ) : (
-        <div className="mt-9 grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 sm:gap-y-14 lg:grid-cols-4">
+        <div
+          className={`mt-8 grid gap-4 sm:gap-6 ${
+            products.length <= 2 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+          }`}
+        >
           {products.map((product, index) => (
             <Reveal key={product.id} delay={index < 4 ? index * 70 : 0}>
               <ProductCard product={product} priority={index < 4} />

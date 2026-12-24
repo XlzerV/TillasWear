@@ -1,11 +1,11 @@
 # TillasWear
 
-Boutique e-commerce streetwear algérienne bilingue (français / arabe RTL), inspirée de la culture amazighe et de l'identité algérienne.
+Boutique e-commerce streetwear algérienne trilingue (français / english / العربية RTL), inspirée de la culture amazighe et de l'identité algérienne.
 
 - **Vitrine** : Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 4, next-intl.
-- **Base de données** : Prisma (SQLite en local, PostgreSQL en production).
-- **Paiement** : paiement à la livraison (COD), livraison dans les 58 wilayas.
-- **Admin** : catalogue, collections, commandes, frais de livraison, newsletter, paramètres.
+- **Base de données** : Prisma + PostgreSQL (Supabase), 69 wilayas (loi 26-06).
+- **Paiement** : paiement à la livraison (COD).
+- **Admin** : catalogue, collections, commandes, frais de livraison, newsletter, paramètres, 2FA TOTP, rôles et journal d'audit.
 
 ---
 
@@ -20,8 +20,8 @@ Boutique e-commerce streetwear algérienne bilingue (français / arabe RTL), ins
 
 ```bash
 npm install
-cp .env.example .env      # Windows : copy .env.example .env
-npm run db:setup          # crée la base SQLite + compte admin + 58 wilayas
+cp .env.example .env.local   # Windows : copy .env.example .env.local
+npm run db:setup             # crée les tables + compte admin + 69 wilayas
 npm run dev
 ```
 
@@ -30,15 +30,12 @@ Ouvrez ensuite :
 - Boutique : http://localhost:3000 (redirige vers `/fr`)
 - Admin : http://localhost:3000/admin/login
 
-### Identifiants admin par défaut
+### Identifiants admin
 
-```
-Email    : admin
-Password : admin
-```
-
-> Changez `ADMIN_EMAIL` et `ADMIN_PASSWORD` dans `.env` **avant** la première installation,
-> ou relancez `npm run db:seed` après modification. En production, utilisez un mot de passe fort.
+Le compte admin est créé/mis à jour par `npm run db:seed` à partir de `ADMIN_EMAIL` et
+`ADMIN_PASSWORD` (`siah@tillaswear.com` et `AWN2959` par défaut en local).
+Changez-les dans `.env` / `.env.local` **avant** le seed, ou relancez `npm run db:seed`,
+puis activez la 2FA dans `/admin/securite`.
 
 ---
 
@@ -50,9 +47,11 @@ Copiez `.env.example` vers `.env` (ou `.env.local`) et renseignez :
 | --- | --- | --- |
 | `DATABASE_URL` | oui | URL PostgreSQL **poolée** (Supabase « Transaction pooler », port 6543, `?pgbouncer=true&connection_limit=1`). |
 | `DIRECT_URL` | oui | URL PostgreSQL **directe / session pooler** (port 5432), utilisée par Prisma pour `db push` / migrations. |
-| `AUTH_SECRET` | oui | Chaîne aléatoire longue (`openssl rand -base64 32`) signant le cookie admin. |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | oui | Compte créé/actualisé par `npm run db:seed`. |
+| `AUTH_SECRET` | oui | Chaîne aléatoire ≥ 32 caractères (`openssl rand -base64 32`) signant les challenges TOTP. |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | oui | Compte OWNER créé/actualisé par `npm run db:seed` (mot de passe Argon2id). |
 | `NEXT_PUBLIC_SITE_URL` | oui | URL publique du site, sans slash final (utilisée pour SEO, sitemap, emails). |
+| `TURNSTILE_SECRET_KEY` | non | Clé secrète Cloudflare Turnstile ; si vide, la vérification est désactivée proprement. |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | non | Clé publique Turnstile ; rend le widget sur login, checkout, suivi et newsletter. |
 | `RESEND_API_KEY` | non | Envoi des emails de commande via Resend. |
 | `MAIL_FROM` | non | Expéditeur email, ex. `TillasWear <commandes@tillaswear.com>`. |
 | `OWNER_EMAIL` | non | Destinataire des emails si `settings.ownerEmail` est vide. |
@@ -72,7 +71,7 @@ Copiez `.env.example` vers `.env` (ou `.env.local`) et renseignez :
 | `npm start` | Serveur de production (après build). |
 | `npm run db:generate` | Génère le client Prisma. |
 | `npm run db:push` | Applique le schéma à la base. |
-| `npm run db:seed` | Crée/actualise l'admin, les paramètres et les 58 frais de livraison. |
+| `npm run db:seed` | Crée/actualise l'admin, les paramètres et les 69 frais de livraison. |
 | `npm run db:setup` | `db:push` + `db:seed`. |
 | `npm run db:studio` | Ouvre Prisma Studio. |
 
@@ -82,7 +81,7 @@ Copiez `.env.example` vers `.env` (ou `.env.local`) et renseignez :
 
 ```
 app/
-  (site)/[locale]/          # Vitrine localisée FR/AR
+  (site)/[locale]/          # Vitrine localisée FR/EN/AR
     page.tsx                # Accueil
     boutique/               # Boutique + filtres
     produit/[slug]/         # Fiche produit
@@ -96,23 +95,24 @@ app/
   api/                      # Checkout, newsletter, auth admin, exports CSV
 components/                 # UI site, panier, admin
 lib/                        # Prisma, auth, settings, store, validation, data wilayas
-messages/                   # Traductions fr.json / ar.json
+messages/                   # Traductions fr.json / en.json / ar.json
 prisma/                     # schema.prisma + seed.ts
-public/images/              # Visuels éditoriaux locaux
+public/brand/               # Visuels de marque (hero-bg.jpg, mountains.jpg, hoodies)
 ```
 
 ### Choix d'architecture
 
 - **Layouts racine séparés** : `app/(site)/[locale]` et `app/(admin)`. L'admin n'est pas localisé.
-- **Middleware** : uniquement le middleware next-intl ; `/admin` et `/api` sont exclus.
-- **Auth admin** : cookie JWT HttpOnly (`tw_admin`), vérifié dans le layout du dashboard et dans chaque server action / route admin.
+- **Middleware** : next-intl + CSP stricte à nonce par requête et en-têtes de sécurité ; `/admin` et `/api` sont exclus du routage i18n mais reçoivent les en-têtes.
+- **Auth admin** : jeton opaque à 256 bits stocké haché (SHA-256) en base (`admin_sessions`), cookie `__Host-` HttpOnly/Secure/SameSite=Lax 12 h, CSRF double-submit, Argon2id, verrouillage après 5 échecs (15 min), 2FA TOTP optionnelle, sessions révocables.
+- **Rôles** : `OWNER`, `STAFF`, `SUPPORT` (`lib/rbac.ts`), vérifiés dans le layout, les server actions et les exports.
 - **Prix recalculés côté serveur** au checkout : jamais de confiance aux montants envoyés par le client.
 
 ---
 
-## 5. Première mise en ligne du catalogue
+## 5. Catalogue (drop DJURDJURA 01)
 
-Aucun produit n'est préchargé : la boutique affiche un état « Bientôt disponible ».
+Le seed crée la collection `DJURDJURA 01` et deux hoodies (`Black-Green-Yellow`, `Black-Gold`) à `6 500 DA`, avec un supplément DTF modifiable dans **Paramètres** (`500 DA` par défaut).
 
 1. Connectez-vous à `/admin/login`.
 2. **Produits → Nouveau produit** :
@@ -130,7 +130,7 @@ Aucun produit n'est préchargé : la boutique affiche un état « Bientôt dispo
 
 ### Commandes
 
-**Commandes** : filtres par statut (`Nouvelle`, `Confirmée`, `Expédiée`, `Livrée`, `Retournée`, `Annulée`), recherche par numéro/nom/téléphone, détail avec contact WhatsApp, articles et mise à jour du statut. Export CSV disponible.
+**Commandes** : filtres par statut (`Nouvelle`, `Confirmée`, `Expédiée`, `Livrée`, `Retournée`, `Annulée`), recherche par numéro/nom/téléphone, détail avec contact WhatsApp, articles et mise à jour du statut (réajustement transactionnel du stock). Export CSV réservé aux `OWNER`.
 
 ### Livraison
 
@@ -149,12 +149,12 @@ Aucun produit n'est préchargé : la boutique affiche un état « Bientôt dispo
 ## 6. Paiement et livraison
 
 - Paiement **cash à la livraison uniquement** (aucun prépaiement).
-- Formulaire invité : nom complet, téléphone algérien `05/06/07XXXXXXXX`, wilaya + commune dépendante (58 wilayas, 1 541 communes), adresse, type de livraison, notes.
-- Frais calculés côté serveur selon la wilaya et le mode choisi.
+- Formulaire invité : nom complet, téléphone algérien `05/06/07XXXXXXXX`, wilaya + commune dépendante (69 wilayas), adresse, type de livraison, notes.
+- Frais calculés côté serveur selon la wilaya (avec `parentWilayaCode` pour les wilayas 59–69) et le mode choisi.
 - Livraison offerte à partir du nombre d'articles défini dans les paramètres (3 par défaut).
 - Le stock est décrémenté dans une transaction ; les variantes (taille/couleur) et la commune sont revalidées côté serveur.
 - Numéro de commande : `TW-YYYYMMDD-XXXXXX`.
-- Rate limiting en mémoire sur le checkout et la newsletter.
+- Rate limiting en base de données + Turnstile (si configuré) sur checkout, newsletter, suivi et login admin.
 
 ---
 
@@ -210,6 +210,7 @@ datasource db {
    | `ADMIN_EMAIL` | admin |
    | `ADMIN_PASSWORD` | mot de passe admin |
    | `NEXT_PUBLIC_SITE_URL` | `https://votre-domaine.vercel.app` (sans slash final) |
+   | `TURNSTILE_SECRET_KEY` / `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Clés Cloudflare Turnstile (recommandé en production) |
 
 4. Build command : `npm run build` (exécute `prisma generate && next build`). Install : `npm install`.
 5. Déployez, puis ouvrez `/admin/login` avec `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
@@ -226,7 +227,7 @@ L'upload admin écrit dans `public/uploads`. **Sur Vercel, le système de fichie
 
 ### Rate limiting
 
-Le rate limiting est **en mémoire** : il convient à une instance unique. Pour un déploiement multi-instances/serverless à fort trafic, remplacez `lib/rate-limit.ts` par Redis (Upstash) ou une table en base.
+Le rate limiting est **stocké en base** (`rate_limits`, fenêtre fixe atomique) : il est partagé entre toutes les instances serverless. Si la base est momentanément indisponible, il dégrade en fail-open pour préserver la disponibilité.
 
 ---
 
@@ -243,22 +244,26 @@ Les notifications sont envoyées en tâche de fond (`Promise.allSettled`) : un �
 
 ## 10. SEO & accessibilité
 
-- `generateMetadata` localisé, canonical + alternates `fr`/`ar`.
-- Open Graph / Twitter Cards avec image `public/images/og.jpg`.
-- JSON-LD `ClothingStore`.
+- `generateMetadata` localisé, canonical + alternates `fr`/`en`/`ar`.
+- Open Graph / Twitter Cards avec image `public/brand/hero-bg.jpg`.
+- JSON-LD `Product` (devise `DZD`) et `ClothingStore`.
 - `app/sitemap.ts` (pages statiques + produits visibles) et `app/robots.ts` (admin/API exclus).
 - HTML `lang`/`dir` corrects, focus visibles, labels de formulaires, navigation clavier, `prefers-reduced-motion`.
-- Polices auto-hébergées via `@fontsource` (Archivo Black, Inter, Noto Sans Arabic).
+- Polices auto-hébergées via `@fontsource` (Archivo Variable `wdth` 125, Inter, Noto Sans Arabic).
 
 ---
 
 ## 11. Sécurité
 
-- Mots de passe admin hachés (bcrypt, 12 rounds).
-- Session JWT HttpOnly, SameSite=Lax, `Secure` en production, expiration 7 jours.
-- Validation Zod côté serveur (produits, collections, paramètres, checkout, newsletter).
-- Recalcul serveur des prix, frais et stock ; validation de la commune et des variantes.
-- Rate limiting sur les endpoints publics.
+- Mots de passe admin hachés en **Argon2id** (`@node-rs/argon2`, paramètres OWASP) avec verrouillage après 5 échecs (15 min) et hachage factice en temps constant.
+- Sessions opaques en base (`admin_sessions`, jeton SHA-256), cookie `__Host-` HttpOnly/Secure/SameSite=Lax 12 h, CSRF double-submit, révocation globale via `sessionVersion`.
+- **2FA TOTP** (RFC 6238, fenêtre ±1 pas) configurable dans `/admin/securite` et exigée à la connexion si activée.
+- **RBAC** (`OWNER`, `STAFF`, `SUPPORT`) contrôlé dans le layout admin, les server actions et les exports CSV.
+- Validation Zod centralisée (`lib/validation.ts`) et requêtes Prisma-only.
+- **CSP stricte à nonce par requête** + en-têtes de durcissement (`middleware.ts`, `next.config.ts`), nonce transmis aux scripts inline et au widget Turnstile.
+- **Rate limiting persistant** en base (`rate_limits`) + Cloudflare Turnstile sur login, checkout, suivi et newsletter.
+- Journal d'audit (`audit_logs`) consultable dans `/admin/journal`.
+- Recalcul serveur des prix (produit + supplément DTF), frais et stock ; validation de la commune et des variantes.
 - Routes `/admin` et `/api` exclues de l'indexation (`robots.txt`) et du middleware i18n.
 
 ---
