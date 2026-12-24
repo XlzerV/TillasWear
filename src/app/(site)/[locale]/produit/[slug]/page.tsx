@@ -62,6 +62,7 @@ export default async function ProductPage({ params }: Props) {
   const description = productDescription(product, locale);
   const currency = "DA";
   const siteUrl = getSiteUrl();
+  const barFirst = product.slug === "hoodie-black-gold" ? "obsidian" : "forest";
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -158,7 +159,7 @@ export default async function ProductPage({ params }: Props) {
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-24">
             <div className="flex items-center gap-3">
-              <TwoToneBar className="scale-75 origin-left" />
+              <TwoToneBar className="scale-75 origin-left" first={barFirst} />
               <p className="tagline text-[8px] text-gold">{t("label")}</p>
             </div>
 
@@ -169,7 +170,7 @@ export default async function ProductPage({ params }: Props) {
               {name}
             </h1>
 
-            <TwoToneBar className="mt-5" />
+            <TwoToneBar className="mt-5" first={barFirst} />
 
             <div className="mt-5 flex flex-wrap items-baseline gap-3">
               <p className="font-display text-[28px] font-bold tracking-[0.04em] text-white">
