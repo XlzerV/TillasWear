@@ -103,11 +103,13 @@ export function ToggleRow({
   label,
   description,
   defaultChecked,
+  onChange,
 }: {
   name: string;
   label: string;
   description: string;
   defaultChecked?: boolean;
+  onChange?: (checked: boolean) => void;
 }) {
   return (
     <label className="flex cursor-pointer items-start gap-3 border border-line bg-cream/40 p-3">
@@ -115,6 +117,7 @@ export function ToggleRow({
         type="checkbox"
         name={name}
         defaultChecked={defaultChecked}
+        onChange={(event) => onChange?.(event.target.checked)}
         className="mt-0.5 size-4 shrink-0 accent-[#0b0b0b]"
       />
       <span>

@@ -24,6 +24,10 @@ export type CartItem = {
   size: string;
   color: string;
   dtf: boolean;
+  /** null means this product does not offer the DTF finish. */
+  dtfEnabled?: boolean;
+  /** Per-product DTF supplement in DA; undefined falls back to the global fee. */
+  dtfFee?: number | null;
   quantity: number;
   stock: number;
 };
@@ -133,7 +137,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     (incoming: AddItemInput) => {
       const dtf = Boolean(incoming.dtf);
       const key = itemKey({ ...incoming, dtf });
-      const unitPrice = incoming.unitPrice ?? incoming.price;
+      const unitPrice = incoming.unitPrice ?? incoming.price + (dtf ? (incoming.dtfFee ?? 0) : 0);
       setItems((current) => {
         const existing = current.find((item) => item.key === key);
         if (existing) {
@@ -162,7 +166,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         const item = current.find((entry) => entry.key === key);
         if (!item || item.dtf === dtf) return current;
         const nextKey = itemKey({ ...item, dtf });
-        const nextUnitPrice = item.price + (dtf ? dtfFee : 0);
+        const nextUnitPrice = item.price + (dtf ? (item.dtfFee ?? dtfFee) : 0);
         const others = current.filter((entry) => entry.key !== key);
         const existing = others.find((entry) => entry.key === nextKey);
         if (existing) {

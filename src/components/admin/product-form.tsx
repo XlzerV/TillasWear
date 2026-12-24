@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { saveProduct } from "@/app/(admin)/admin/(dashboard)/actions";
 import { STANDARD_CATEGORIES } from "@/lib/localize";
 import { Field, FormAlert, FormSection, SubmitButton, ToggleRow } from "./form-ui";
@@ -18,6 +18,8 @@ export type ProductFormValues = {
   category: string;
   price: number;
   compareAtPrice: number | null;
+  dtfEnabled: boolean;
+  dtfFee: number | null;
   stock: number;
   visible: boolean;
   featured: boolean;
@@ -26,8 +28,15 @@ export type ProductFormValues = {
   colorsList: string[];
 };
 
-export function ProductForm({ product }: { product?: ProductFormValues }) {
+export function ProductForm({
+  product,
+  globalDtfFee = 500,
+}: {
+  product?: ProductFormValues;
+  globalDtfFee?: number;
+}) {
   const [state, formAction, pending] = useActionState(saveProduct, {});
+  const [dtfEnabled, setDtfEnabled] = useState(product?.dtfEnabled ?? false);
   const customSizes = (product?.sizesList ?? []).filter(
     (size) => !STANDARD_SIZES.includes(size),
   );
@@ -195,6 +204,37 @@ export function ProductForm({ product }: { product?: ProductFormValues }) {
                 ))}
               </datalist>
             </Field>
+          </FormSection>
+
+          <FormSection
+            title="Finition DTF"
+            description="Proposez le choix « avec ou sans DTF » et fixez son supplément pour ce produit."
+          >
+            <ToggleRow
+              name="dtfEnabled"
+              label="Proposer le DTF"
+              description="Affiche le choix « Hoodie avec DTF / sans DTF » sur la fiche produit."
+              defaultChecked={dtfEnabled}
+              onChange={setDtfEnabled}
+            />
+            {dtfEnabled && (
+              <Field
+                label="Supplément DTF (DA)"
+                htmlFor="dtfFee"
+                hint={`Laissez vide pour utiliser le supplément global (${globalDtfFee} DA). 0 = DTF inclus gratuitement.`}
+              >
+                <input
+                  id="dtfFee"
+                  name="dtfFee"
+                  type="number"
+                  min={0}
+                  step={50}
+                  defaultValue={product?.dtfFee ?? ""}
+                  className="admin-input"
+                  placeholder={String(globalDtfFee)}
+                />
+              </Field>
+            )}
           </FormSection>
 
           <FormSection title="Tailles & couleurs">

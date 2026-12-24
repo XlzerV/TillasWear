@@ -15,6 +15,7 @@ import { ProductCard } from "@/components/shop/product-card";
 import { TwoToneBar } from "@/components/ui/two-tone-bar";
 import { NotFoundContent } from "@/components/site/not-found-content";
 import { getCspNonce } from "@/lib/nonce";
+import { productDtfFee } from "@/lib/store";
 
 type Props = {
   params: Promise<{ locale: string; slug: string }>;
@@ -62,6 +63,7 @@ export default async function ProductPage({ params }: Props) {
   const description = productDescription(product, locale);
   const currency = "DA";
   const siteUrl = getSiteUrl();
+  const dtfFee = productDtfFee(product, settings);
   const barFirst = product.slug === "hoodie-black-gold" ? "obsidian" : "forest";
 
   const jsonLd = {
@@ -182,9 +184,9 @@ export default async function ProductPage({ params }: Props) {
                 </p>
               )}
             </div>
-            {settings.dtfFee > 0 && (
+            {product.dtfEnabled && dtfFee > 0 && (
               <p className="mt-1 text-[10px] uppercase tracking-[0.12em] text-gold">
-                {t("dtfSupplement", { price: formatPrice(settings.dtfFee, currency) })}
+                {t("dtfSupplement", { price: formatPrice(dtfFee, currency) })}
               </p>
             )}
 
@@ -198,7 +200,7 @@ export default async function ProductPage({ params }: Props) {
                 : t("outOfStock")}
             </p>
 
-            <AddToCart product={product} dtfFee={settings.dtfFee} />
+            <AddToCart product={product} dtfEnabled={product.dtfEnabled} dtfFee={dtfFee} />
 
             <ProductAccordions items={accordions} />
 

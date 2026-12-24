@@ -131,6 +131,10 @@ model Product {
   category       String   @default("T-shirts")
   price          Int
   compareAtPrice Int?
+  /** Whether this product offers the "with DTF" finish option. */
+  dtfEnabled     Boolean  @default(false)
+  /** Per-product DTF supplement in DA; null falls back to Setting.dtfFee. */
+  dtfFee         Int?
   images         String   @default("[]")
   sizes          String   @default("[]")
   colors         String   @default("[]")

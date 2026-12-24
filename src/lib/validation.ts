@@ -103,6 +103,11 @@ export const adminProductSchema = z.object({
     .preprocess((value) => (value === "" || value === null || value === undefined ? null : value),
       z.coerce.number().int().min(0).max(10_000_000).nullable())
     .default(null),
+  dtfEnabled: z.boolean().default(false),
+  dtfFee: z
+    .preprocess((value) => (value === "" || value === null || value === undefined ? null : value),
+      z.coerce.number().int().min(0).max(10_000_000).nullable())
+    .default(null),
   stock: z.coerce.number().int().min(0).max(1_000_000),
   visible: z.boolean().default(true),
   featured: z.boolean().default(false),

@@ -9,6 +9,7 @@ import {
   wilayas,
 } from "@/lib/algeria";
 import { generateOrderNumber, parseJsonArray } from "@/lib/utils";
+import { productDtfFee } from "@/lib/store";
 import { notifyOwner } from "@/lib/notifications";
 import { verifyTurnstile } from "@/lib/turnstile";
 
@@ -96,6 +97,12 @@ export async function POST(request: Request) {
         { status: 409 },
       );
     }
+    if (item.dtf && !product.dtfEnabled) {
+      return NextResponse.json(
+        { error: `La finition DTF n'est pas disponible pour « ${product.name} ».` },
+        { status: 400 },
+      );
+    }
 
     requestedQuantities.set(
       product.id,
@@ -128,7 +135,7 @@ export async function POST(request: Request) {
   const itemsCount = data.items.reduce((sum, item) => sum + item.quantity, 0);
   const lineUnitPrice = (item: (typeof data.items)[number]) => {
     const product = productMap.get(item.productId)!;
-    return product.price + (item.dtf ? settings.dtfFee : 0);
+    return product.price + (item.dtf ? productDtfFee(product, settings) : 0);
   };
   const subtotal = data.items.reduce(
     (sum, item) => sum + lineUnitPrice(item) * item.quantity,
@@ -187,7 +194,7 @@ export async function POST(request: Request) {
                 size: item.size,
                 color: item.color,
                 dtf: item.dtf,
-                dtfFee: item.dtf ? settings.dtfFee : 0,
+                dtfFee: item.dtf ? productDtfFee(product, settings) : 0,
               };
             }),
           },

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { serializeProduct } from "@/lib/store";
+import { getSettings } from "@/lib/settings";
 import { ProductForm } from "@/components/admin/product-form";
 import { DeleteForm } from "@/components/admin/delete-form";
 import { AdminPageHeader } from "@/components/admin/ui";
@@ -20,6 +21,7 @@ export default async function EditProductPage({ params }: Props) {
   if (!product) notFound();
 
   const serialized = serializeProduct(product);
+  const settings = await getSettings();
 
   return (
     <div>
@@ -48,6 +50,7 @@ export default async function EditProductPage({ params }: Props) {
       />
 
       <ProductForm
+        globalDtfFee={settings.dtfFee}
         product={{
           id: serialized.id,
           name: serialized.name,
@@ -58,6 +61,8 @@ export default async function EditProductPage({ params }: Props) {
           category: serialized.category,
           price: serialized.price,
           compareAtPrice: serialized.compareAtPrice,
+          dtfEnabled: serialized.dtfEnabled,
+          dtfFee: serialized.dtfFee,
           stock: serialized.stock,
           visible: serialized.visible,
           featured: serialized.featured,

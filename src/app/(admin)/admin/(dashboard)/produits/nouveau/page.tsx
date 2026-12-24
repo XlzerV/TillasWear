@@ -2,10 +2,12 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { ProductForm } from "@/components/admin/product-form";
 import { AdminPageHeader } from "@/components/admin/ui";
+import { getSettings } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
-export default function NewProductPage() {
+export default async function NewProductPage() {
+  const settings = await getSettings();
   return (
     <div>
       <Link
@@ -20,7 +22,7 @@ export default function NewProductPage() {
         title="Nouveau produit"
         description="Renseignez les informations, les photos et le stock de votre pièce."
       />
-      <ProductForm />
+      <ProductForm globalDtfFee={settings.dtfFee} />
     </div>
   );
 }

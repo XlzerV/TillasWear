@@ -112,7 +112,7 @@ public/brand/               # Visuels de marque (background.jpg, hero-bg.jpg, ho
 
 ## 5. Catalogue (drop DJURDJURA 01)
 
-Le seed crée la collection `DJURDJURA 01` et deux hoodies (`Black-Green-Yellow`, `Black-Gold`) à `6 500 DA`, avec un supplément DTF modifiable dans **Paramètres** (`500 DA` par défaut).
+Le seed crée la collection `DJURDJURA 01` et deux hoodies (`Black-Green-Yellow`, `Black-Gold`) à `6 500 DA`, avec la finition DTF (`+500 DA`). Le supplément global se règle dans **Paramètres** ; chaque produit peut activer/désactiver le choix DTF et surcharger son supplément dans **Produits → Modifier**.
 
 1. Connectez-vous à `/admin/login`.
 2. **Produits → Nouveau produit** :

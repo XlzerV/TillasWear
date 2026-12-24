@@ -486,35 +486,44 @@ export function CheckoutForm({
                     <p className="mt-0.5 text-[9px] uppercase tracking-[0.06em] text-muted">
                       {[item.size, item.color].filter(Boolean).join(" / ")}
                     </p>
-                    <div className="mt-2 flex flex-wrap gap-1">
-                      <button
-                        type="button"
-                        onClick={() => setItemDtf(item.key, true, dtfFee)}
-                        aria-pressed={item.dtf}
-                        className={cn(
-                          "rounded border px-2 py-1 text-[9px] uppercase tracking-[0.06em] transition-colors",
-                          item.dtf
-                            ? "border-accent bg-accent/15 text-cream"
-                            : "border-line text-muted hover:text-cream",
-                        )}
-                      >
-                        {tp("dtfWith")}
-                        {dtfFee > 0 && ` (+${dtfFee} DA)`}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setItemDtf(item.key, false, dtfFee)}
-                        aria-pressed={!item.dtf}
-                        className={cn(
-                          "rounded border px-2 py-1 text-[9px] uppercase tracking-[0.06em] transition-colors",
-                          !item.dtf
-                            ? "border-accent bg-accent/15 text-cream"
-                            : "border-line text-muted hover:text-cream",
-                        )}
-                      >
-                        {tp("dtfWithout")}
-                      </button>
-                    </div>
+                    {item.dtfEnabled !== false && (
+                      <div className="mt-2 flex flex-wrap gap-1">
+                        {(() => {
+                          const itemDtfFee = item.dtfFee ?? dtfFee;
+                          return (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => setItemDtf(item.key, true, itemDtfFee)}
+                                aria-pressed={item.dtf}
+                                className={cn(
+                                  "rounded border px-2 py-1 text-[9px] uppercase tracking-[0.06em] transition-colors",
+                                  item.dtf
+                                    ? "border-accent bg-accent/15 text-cream"
+                                    : "border-line text-muted hover:text-cream",
+                                )}
+                              >
+                                {tp("dtfWith")}
+                                {itemDtfFee > 0 && ` (+${itemDtfFee} DA)`}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setItemDtf(item.key, false, itemDtfFee)}
+                                aria-pressed={!item.dtf}
+                                className={cn(
+                                  "rounded border px-2 py-1 text-[9px] uppercase tracking-[0.06em] transition-colors",
+                                  !item.dtf
+                                    ? "border-accent bg-accent/15 text-cream"
+                                    : "border-line text-muted hover:text-cream",
+                                )}
+                              >
+                                {tp("dtfWithout")}
+                              </button>
+                            </>
+                          );
+                        })()}
+                      </div>
+                    )}
                   </div>
                   <p className="text-[11px] font-medium">
                     {formatPrice((item.unitPrice ?? item.price) * item.quantity, currency)}

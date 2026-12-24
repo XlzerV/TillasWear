@@ -11,9 +11,11 @@ import { cn, formatPrice } from "@/lib/utils";
 
 export function AddToCart({
   product,
+  dtfEnabled = false,
   dtfFee = 500,
 }: {
   product: StoreProduct;
+  dtfEnabled?: boolean;
   dtfFee?: number;
 }) {
   const t = useTranslations("product");
@@ -28,11 +30,11 @@ export function AddToCart({
   const [color, setColor] = useState(
     product.colorsList.length === 1 ? product.colorsList[0] : "",
   );
-  const [dtf, setDtf] = useState(true);
+  const [dtf, setDtf] = useState(dtfEnabled);
   const [quantity, setQuantity] = useState(1);
   const [error, setError] = useState("");
 
-  const unitPrice = product.price + (dtf ? dtfFee : 0);
+  const unitPrice = product.price + (dtfEnabled && dtf ? dtfFee : 0);
 
   const soldOut = product.stock <= 0;
 
@@ -61,7 +63,9 @@ export function AddToCart({
       image: product.imagesList[0] ?? "",
       size,
       color,
-      dtf,
+      dtf: dtfEnabled && dtf,
+      dtfEnabled,
+      dtfFee: dtfEnabled ? dtfFee : null,
       quantity,
       stock: product.stock,
     });
@@ -144,6 +148,7 @@ export function AddToCart({
           </fieldset>
         )}
 
+        {dtfEnabled && (
         <fieldset id="dtf-selector">
           <legend className="label">{t("dtfLabel")}</legend>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -174,6 +179,7 @@ export function AddToCart({
             })}
           </div>
         </fieldset>
+        )}
 
         <div>
           <p className="label">{t("quantity")}</p>

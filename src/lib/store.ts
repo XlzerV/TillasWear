@@ -28,6 +28,14 @@ export function serializeProduct(product: Product): StoreProduct {
   };
 }
 
+/** Effective DTF supplement for a product; per-product value overrides the global setting. */
+export function productDtfFee(
+  product: Pick<Product, "dtfFee">,
+  settings: Pick<StoreSettings, "dtfFee">,
+): number {
+  return product.dtfFee ?? settings.dtfFee;
+}
+
 export async function getStoreProducts(options?: {
   category?: string;
   size?: string;

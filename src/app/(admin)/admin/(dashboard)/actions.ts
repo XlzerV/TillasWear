@@ -107,6 +107,8 @@ export async function saveProduct(
     category: formData.get("category"),
     price: formData.get("price"),
     compareAtPrice: emptyToNull(formData.get("compareAtPrice")),
+    dtfEnabled: parseBoolean(formData.get("dtfEnabled")),
+    dtfFee: emptyToNull(formData.get("dtfFee")),
     stock: formData.get("stock"),
     visible: parseBoolean(formData.get("visible")),
     featured: parseBoolean(formData.get("featured")),
@@ -155,6 +157,8 @@ export async function saveProduct(
     category: parsed.data.category,
     price: parsed.data.price,
     compareAtPrice: parsed.data.compareAtPrice,
+    dtfEnabled: parsed.data.dtfEnabled,
+    dtfFee: parsed.data.dtfEnabled ? parsed.data.dtfFee : null,
     images: stringifyArray(images),
     sizes: stringifyArray(sizes),
     colors: stringifyArray(colors),
@@ -184,7 +188,13 @@ export async function saveProduct(
     action: id ? "admin.product.update" : "admin.product.create",
     entityType: "product",
     entityId: productId || "",
-    metadata: { slug: payload.slug, price: payload.price, stock: payload.stock },
+    metadata: {
+      slug: payload.slug,
+      price: payload.price,
+      stock: payload.stock,
+      dtfEnabled: payload.dtfEnabled,
+      dtfFee: payload.dtfFee,
+    },
   });
 
   revalidatePath("/admin/produits");
