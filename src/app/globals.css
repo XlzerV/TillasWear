@@ -352,6 +352,21 @@ body {
 }
 
 /* ── Legacy compatibility (removed in later phases) ────────── */
+.cart-panel {
+  visibility: visible;
+  transform: translateX(0);
+  transition: transform var(--dur-base) var(--ease-out), visibility 0s linear 0s;
+}
+.cart-panel[data-open="false"] {
+  visibility: hidden;
+  transform: translateX(100%);
+  pointer-events: none;
+  transition: transform var(--dur-base) var(--ease-out),
+    visibility 0s linear var(--dur-base);
+}
+[dir="rtl"] .cart-panel[data-open="false"] {
+  transform: translateX(-100%);
+}
 .container-wide {
   max-width: 1440px;
   margin-inline: auto;

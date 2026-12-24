@@ -48,6 +48,8 @@ export function CartDrawer({ freeShippingThreshold = 3 }: { freeShippingThreshol
         role="dialog"
         aria-modal="true"
         aria-label={t("drawerTitle")}
+        aria-hidden={!isOpen}
+        inert={!isOpen}
         data-open={isOpen}
         className="cart-panel fixed inset-y-0 end-0 z-[81] flex w-full max-w-md flex-col border-s border-line bg-surface shadow-2xl"
       >
