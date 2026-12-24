@@ -50,10 +50,9 @@ export function Hero() {
           </Link>
         </div>
 
-        {/* Two white product cards */}
-        <div className="fade-up -mx-5 flex w-[calc(100%+40px)] snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 lg:mx-0 lg:w-full lg:max-w-[760px] lg:justify-center lg:gap-6 lg:overflow-visible lg:px-0">
-          <HeroProductCard initialIndex={0} />
-          <HeroProductCard initialIndex={1} />
+        {/* Hero product card */}
+        <div className="fade-up mx-auto w-full max-w-[340px] lg:max-w-[360px]">
+          <HeroProductCard />
         </div>
       </div>
 

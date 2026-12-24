@@ -5,7 +5,6 @@ import { ValueStrip } from "@/components/home/value-strip";
 import { CollectionSection } from "@/components/home/collection-section";
 import { OurStorySection } from "@/components/home/our-story-section";
 import { KabylieSection } from "@/components/home/kabylie-section";
-import { ColorStory } from "@/components/home/color-story";
 import { NewsletterSection } from "@/components/home/newsletter-section";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -27,7 +26,6 @@ export default async function HomePage({ params }: Props) {
       <CollectionSection />
       <OurStorySection />
       <KabylieSection />
-      <ColorStory />
       <NewsletterSection />
     </>
   );
