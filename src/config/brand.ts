@@ -50,7 +50,6 @@ export const brand = {
     og: "/brand/hero-bg.jpg",
     heroBg: "/brand/hero-bg.jpg",
     background: "/brand/background.jpg",
-    mountains: "/brand/mountains.jpg",
     kabylie: "/brand/hero-bg.jpg",
     /** @deprecated legacy aliases */
     hero: "/brand/hero-bg.jpg",

@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { brand } from "@/config/brand";
 import { TwoToneBar } from "@/components/ui/two-tone-bar";
@@ -11,7 +10,7 @@ const MAX_DURATION_MS = 1200;
 const FADE_MS = 400;
 
 /**
- * Full-screen misty-mountain intro. Shown once per browser session for at most
+ * Full-screen brand intro. Shown once per browser session for at most
  * 1.2s, skippable on click/keypress. The hero is server-rendered underneath,
  * so this overlay never delays LCP.
  */
@@ -64,16 +63,6 @@ export function IntroSplash() {
           : undefined
       }
     >
-      <Image
-        src={brand.assets.mountains}
-        alt=""
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover object-center opacity-70"
-      />
-      <div className="absolute inset-0 bg-gradient-to-b from-obsidian/70 via-obsidian/45 to-obsidian/85" />
-
       <p className="absolute top-7 text-[11px] font-semibold tracking-[0.32em] text-white/85 display">
         {brand.headerWordmark}
       </p>

@@ -97,7 +97,7 @@ components/                 # UI site, panier, admin
 lib/                        # Prisma, auth, settings, store, validation, data wilayas
 messages/                   # Traductions fr.json / en.json / ar.json
 prisma/                     # schema.prisma + seed.ts
-public/brand/               # Visuels de marque (hero-bg.jpg, mountains.jpg, hoodies)
+public/brand/               # Visuels de marque (background.jpg, hero-bg.jpg, hoodies)
 ```
 
 ### Choix d'architecture
