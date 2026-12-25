@@ -184,9 +184,11 @@ export default async function ProductPage({ params }: Props) {
                 </p>
               )}
             </div>
-            {product.dtfEnabled && dtfFee > 0 && (
+            {product.dtfEnabled && (
               <p className="mt-1 text-[10px] uppercase tracking-[0.12em] text-gold">
-                {t("dtfSupplement", { price: formatPrice(dtfFee, currency) })}
+                {dtfFee > 0
+                  ? t("dtfSupplement", { price: formatPrice(dtfFee, currency) })
+                  : `${t("dtfFree")} — ${formatPrice(product.price, currency)}`}
               </p>
             )}
 

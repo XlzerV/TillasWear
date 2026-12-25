@@ -153,7 +153,14 @@ export function AddToCart({
           <legend className="label">{t("dtfLabel")}</legend>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             {[
-              { value: true, label: t("dtfWith"), hint: dtfFee > 0 ? t("dtfSupplement", { price: formatPrice(dtfFee, currency) }) : t("dtfIncluded") },
+              {
+                value: true,
+                label: t("dtfWith"),
+                hint:
+                  dtfFee > 0
+                    ? t("dtfSupplement", { price: formatPrice(dtfFee, currency) })
+                    : `${t("dtfFree")} — ${formatPrice(product.price, currency)}`,
+              },
               { value: false, label: t("dtfWithout"), hint: formatPrice(product.price, currency) },
             ].map((option) => {
               const active = dtf === option.value;

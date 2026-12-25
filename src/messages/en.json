@@ -144,7 +144,8 @@
     "dtfWith": "Hoodie with DTF",
     "dtfWithout": "Hoodie without DTF",
     "dtfSupplement": "DTF (+{price})",
-    "dtfIncluded": "Included"
+    "dtfIncluded": "Included",
+    "dtfFree": "DTF free"
   },
   "cart": {
     "title": "CART",

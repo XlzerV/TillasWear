@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { put } from "@vercel/blob";
 import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -53,8 +54,7 @@ async function collectImages(formData: FormData): Promise<string[]> {
     .filter((entry): entry is File => entry instanceof File && entry.size > 0);
 
   if (files.length > 0) {
-    const uploadDir = path.join(process.cwd(), "public", "uploads");
-    await mkdir(uploadDir, { recursive: true });
+    const blobToken = process.env.BLOB_READ_WRITE_TOKEN;
 
     for (const file of files) {
       if (file.size > 8 * 1024 * 1024) {
@@ -66,12 +66,37 @@ async function collectImages(formData: FormData): Promise<string[]> {
       }
       const fileName = `${Date.now()}-${randomUUID()}.${extension}`;
       const buffer = Buffer.from(await file.arrayBuffer());
+
+      // On Vercel, the filesystem is read-only/ephemeral: persist to Vercel Blob.
+      if (blobToken) {
+        try {
+          const blob = await put(`uploads/${fileName}`, buffer, {
+            access: "public",
+            contentType: file.type,
+            token: blobToken,
+            addRandomSuffix: false,
+          });
+          images.push(blob.url);
+        } catch {
+          throw new Error(
+            "L'upload vers Vercel Blob a échoué. Vérifiez BLOB_READ_WRITE_TOKEN ou utilisez une URL d'image externe.",
+          );
+        }
+        continue;
+      }
+
+      if (process.env.VERCEL) {
+        throw new Error(
+          "Upload non configuré sur Vercel : créez un store Vercel Blob et ajoutez BLOB_READ_WRITE_TOKEN, ou collez une URL d'image externe.",
+        );
+      }
+
+      const uploadDir = path.join(process.cwd(), "public", "uploads");
       try {
+        await mkdir(uploadDir, { recursive: true });
         await writeFile(path.join(uploadDir, fileName), buffer);
       } catch {
-        throw new Error(
-          "L'upload local a échoué. Sur Vercel, utilisez plutôt une URL d'image externe.",
-        );
+        throw new Error("L'upload local a échoué. Vérifiez les permissions du dossier public/uploads.");
       }
       images.push(`/uploads/${fileName}`);
     }

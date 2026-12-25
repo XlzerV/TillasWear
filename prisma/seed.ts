@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+﻿import { PrismaClient } from "@prisma/client";
 import { hash } from "@node-rs/argon2";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -10,25 +10,50 @@ type WilayaSeed = { code: number; name: string; parentWilayaCode: number | null 
 const HOODIES = [
   {
     slug: "hoodie-black-green-yellow",
-    name: "Hoodie TILLAS — Black-Green-Yellow",
-    nameAr: "هودي تيلاس — أسود-أخضر-أصفر",
+    name: "Hoodie TILLAS â€” Black-Green-Yellow",
+    nameAr: "Ù‡ÙˆØ¯ÙŠ ØªÙŠÙ„Ø§Ø³ â€” Ø£Ø³ÙˆØ¯-Ø£Ø®Ø¶Ø±-Ø£ØµÙØ±",
     description:
-      "Hoodie TILLAS de la drop DJURDJURA 01, coloris Black-Green-Yellow. 100% coton premium, molleton épais 340 GSM, coupe boxy oversized unisexe. Détails vert forêt et or kabyle, symbole amazigh sur la poitrine et montagnes du Djurdjura dans le dos. Disponible avec ou sans impression DTF.",
+      "Hoodie TILLAS de la drop DJURDJURA 01, coloris Black-Green-Yellow. 100% coton premium, molleton Ã©pais 340 GSM, coupe boxy oversized unisexe. DÃ©tails vert forÃªt et or kabyle, symbole amazigh sur la poitrine et montagnes du Djurdjura dans le dos. Disponible avec ou sans impression DTF.",
     descriptionAr:
-      "هودي تيلاس من إصدار جرجرة 01، بلون أسود-أخضر-أصفر. قطن ممتاز 100%، صوف ثقيل 340 غ/م²، قصة بوكسي أوفرسايز للجنسين. تفاصيل بالأخضر الغابي والذهبي الأمازيغي، رمز أمازيغي على الصدر وجبال جرجرة على الظهر. متوفر مع أو بدون طباعة DTF.",
+      "Ù‡ÙˆØ¯ÙŠ ØªÙŠÙ„Ø§Ø³ Ù…Ù† Ø¥ØµØ¯Ø§Ø± Ø¬Ø±Ø¬Ø±Ø© 01ØŒ Ø¨Ù„ÙˆÙ† Ø£Ø³ÙˆØ¯-Ø£Ø®Ø¶Ø±-Ø£ØµÙØ±. Ù‚Ø·Ù† Ù…Ù…ØªØ§Ø² 100%ØŒ ØµÙˆÙ Ø«Ù‚ÙŠÙ„ 340 Øº/Ù…Â²ØŒ Ù‚ØµØ© Ø¨ÙˆÙƒØ³ÙŠ Ø£ÙˆÙØ±Ø³Ø§ÙŠØ² Ù„Ù„Ø¬Ù†Ø³ÙŠÙ†. ØªÙØ§ØµÙŠÙ„ Ø¨Ø§Ù„Ø£Ø®Ø¶Ø± Ø§Ù„ØºØ§Ø¨ÙŠ ÙˆØ§Ù„Ø°Ù‡Ø¨ÙŠ Ø§Ù„Ø£Ù…Ø§Ø²ÙŠØºÙŠØŒ Ø±Ù…Ø² Ø£Ù…Ø§Ø²ÙŠØºÙŠ Ø¹Ù„Ù‰ Ø§Ù„ØµØ¯Ø± ÙˆØ¬Ø¨Ø§Ù„ Ø¬Ø±Ø¬Ø±Ø© Ø¹Ù„Ù‰ Ø§Ù„Ø¸Ù‡Ø±. Ù…ØªÙˆÙØ± Ù…Ø¹ Ø£Ùˆ Ø¨Ø¯ÙˆÙ† Ø·Ø¨Ø§Ø¹Ø© DTF.",
     color: "Black-Green-Yellow",
     image: "/brand/hoodie-black-green-yellow.jpg",
   },
   {
     slug: "hoodie-black-gold",
-    name: "Hoodie TILLAS — Black-Gold",
-    nameAr: "هودي تيلاس — أسود-ذهبي",
+    name: "Hoodie TILLAS â€” Black-Gold",
+    nameAr: "Ù‡ÙˆØ¯ÙŠ ØªÙŠÙ„Ø§Ø³ â€” Ø£Ø³ÙˆØ¯-Ø°Ù‡Ø¨ÙŠ",
     description:
-      "Hoodie TILLAS de la drop DJURDJURA 01, coloris Black-Gold. 100% coton premium, molleton épais 340 GSM, coupe boxy oversized unisexe. Lignes dorées sur les côtés et la capuche, symbole amazigh sur la poitrine et montagnes du Djurdjura dans le dos. Disponible avec ou sans impression DTF.",
+      "Hoodie TILLAS de la drop DJURDJURA 01, coloris Black-Gold. 100% coton premium, molleton Ã©pais 340 GSM, coupe boxy oversized unisexe. Lignes dorÃ©es sur les cÃ´tÃ©s et la capuche, symbole amazigh sur la poitrine et montagnes du Djurdjura dans le dos. Disponible avec ou sans impression DTF.",
     descriptionAr:
-      "هودي تيلاس من إصدار جرجرة 01، بلون أسود-ذهبي. قطن ممتاز 100%، صوف ثقيل 340 غ/م²، قصة بوكسي أوفرسايز للجنسين. خطوط ذهبية على الجوانب والقلنسوة، رمز أمازيغي على الصدر وجبال جرجرة على الظهر. متوفر مع أو بدون طباعة DTF.",
+      "Ù‡ÙˆØ¯ÙŠ ØªÙŠÙ„Ø§Ø³ Ù…Ù† Ø¥ØµØ¯Ø§Ø± Ø¬Ø±Ø¬Ø±Ø© 01ØŒ Ø¨Ù„ÙˆÙ† Ø£Ø³ÙˆØ¯-Ø°Ù‡Ø¨ÙŠ. Ù‚Ø·Ù† Ù…Ù…ØªØ§Ø² 100%ØŒ ØµÙˆÙ Ø«Ù‚ÙŠÙ„ 340 Øº/Ù…Â²ØŒ Ù‚ØµØ© Ø¨ÙˆÙƒØ³ÙŠ Ø£ÙˆÙØ±Ø³Ø§ÙŠØ² Ù„Ù„Ø¬Ù†Ø³ÙŠÙ†. Ø®Ø·ÙˆØ· Ø°Ù‡Ø¨ÙŠØ© Ø¹Ù„Ù‰ Ø§Ù„Ø¬ÙˆØ§Ù†Ø¨ ÙˆØ§Ù„Ù‚Ù„Ù†Ø³ÙˆØ©ØŒ Ø±Ù…Ø² Ø£Ù…Ø§Ø²ÙŠØºÙŠ Ø¹Ù„Ù‰ Ø§Ù„ØµØ¯Ø± ÙˆØ¬Ø¨Ø§Ù„ Ø¬Ø±Ø¬Ø±Ø© Ø¹Ù„Ù‰ Ø§Ù„Ø¸Ù‡Ø±. Ù…ØªÙˆÙØ± Ù…Ø¹ Ø£Ùˆ Ø¨Ø¯ÙˆÙ† Ø·Ø¨Ø§Ø¹Ø© DTF.",
     color: "Black-Gold",
     image: "/brand/hoodie-black-gold.jpg",
+  },
+] as const;
+
+const ZIPPER_HOODIES = [
+  {
+    slug: "zipper-hoodie-black-green-yellow",
+    name: "Zipper Hoodie TILLAS â€” Black-Green-Yellow",
+    nameAr: "Ù‡ÙˆØ¯ÙŠ ØªÙŠÙ„Ø§Ø³ Ø¨Ø³Ø­Ø§Ø¨ â€” Ø£Ø³ÙˆØ¯-Ø£Ø®Ø¶Ø±-Ø£ØµÙØ±",
+    description:
+      "Zipper hoodie TILLAS de la drop DJURDJURA 01, coloris Black-Green-Yellow. 100% coton premium, molleton Ã©pais 340 GSM, coupe boxy oversized unisexe avec fermeture zippÃ©e. DÃ©tails vert forÃªt et or kabyle, symbole amazigh sur la poitrine et montagnes du Djurdjura dans le dos. Disponible avec ou sans impression DTF.",
+    descriptionAr:
+      "Ù‡ÙˆØ¯ÙŠ ØªÙŠÙ„Ø§Ø³ Ø¨Ø³Ø­Ø§Ø¨ Ù…Ù† Ø¥ØµØ¯Ø§Ø± Ø¬Ø±Ø¬Ø±Ø© 01ØŒ Ø¨Ù„ÙˆÙ† Ø£Ø³ÙˆØ¯-Ø£Ø®Ø¶Ø±-Ø£ØµÙØ±. Ù‚Ø·Ù† Ù…Ù…ØªØ§Ø² 100%ØŒ ØµÙˆÙ Ø«Ù‚ÙŠÙ„ 340 Øº/Ù…Â²ØŒ Ù‚ØµØ© Ø¨ÙˆÙƒØ³ÙŠ Ø£ÙˆÙØ±Ø³Ø§ÙŠØ² Ù„Ù„Ø¬Ù†Ø³ÙŠÙ† Ù…Ø¹ Ø³Ø­Ø§Ø¨. ØªÙØ§ØµÙŠÙ„ Ø¨Ø§Ù„Ø£Ø®Ø¶Ø± Ø§Ù„ØºØ§Ø¨ÙŠ ÙˆØ§Ù„Ø°Ù‡Ø¨ÙŠ Ø§Ù„Ø£Ù…Ø§Ø²ÙŠØºÙŠØŒ Ø±Ù…Ø² Ø£Ù…Ø§Ø²ÙŠØºÙŠ Ø¹Ù„Ù‰ Ø§Ù„ØµØ¯Ø± ÙˆØ¬Ø¨Ø§Ù„ Ø¬Ø±Ø¬Ø±Ø© Ø¹Ù„Ù‰ Ø§Ù„Ø¸Ù‡Ø±. Ù…ØªÙˆÙØ± Ù…Ø¹ Ø£Ùˆ Ø¨Ø¯ÙˆÙ† Ø·Ø¨Ø§Ø¹Ø© DTF.",
+    color: "Black-Green-Yellow",
+    image: "/brand/hoodie-zipper-black-green-yellow.jpeg",
+  },
+  {
+    slug: "zipper-hoodie-black-gold",
+    name: "Zipper Hoodie TILLAS â€” Black-Gold",
+    nameAr: "Ù‡ÙˆØ¯ÙŠ ØªÙŠÙ„Ø§Ø³ Ø¨Ø³Ø­Ø§Ø¨ â€” Ø£Ø³ÙˆØ¯-Ø°Ù‡Ø¨ÙŠ",
+    description:
+      "Zipper hoodie TILLAS de la drop DJURDJURA 01, coloris Black-Gold. 100% coton premium, molleton Ã©pais 340 GSM, coupe boxy oversized unisexe avec fermeture zippÃ©e. Lignes dorÃ©es sur les cÃ´tÃ©s et la capuche, symbole amazigh sur la poitrine et montagnes du Djurdjura dans le dos. Disponible avec ou sans impression DTF.",
+    descriptionAr:
+      "Ù‡ÙˆØ¯ÙŠ ØªÙŠÙ„Ø§Ø³ Ø¨Ø³Ø­Ø§Ø¨ Ù…Ù† Ø¥ØµØ¯Ø§Ø± Ø¬Ø±Ø¬Ø±Ø© 01ØŒ Ø¨Ù„ÙˆÙ† Ø£Ø³ÙˆØ¯-Ø°Ù‡Ø¨ÙŠ. Ù‚Ø·Ù† Ù…Ù…ØªØ§Ø² 100%ØŒ ØµÙˆÙ Ø«Ù‚ÙŠÙ„ 340 Øº/Ù…Â²ØŒ Ù‚ØµØ© Ø¨ÙˆÙƒØ³ÙŠ Ø£ÙˆÙØ±Ø³Ø§ÙŠØ² Ù„Ù„Ø¬Ù†Ø³ÙŠÙ† Ù…Ø¹ Ø³Ø­Ø§Ø¨. Ø®Ø·ÙˆØ· Ø°Ù‡Ø¨ÙŠØ© Ø¹Ù„Ù‰ Ø§Ù„Ø¬ÙˆØ§Ù†Ø¨ ÙˆØ§Ù„Ù‚Ù„Ù†Ø³ÙˆØ©ØŒ Ø±Ù…Ø² Ø£Ù…Ø§Ø²ÙŠØºÙŠ Ø¹Ù„Ù‰ Ø§Ù„ØµØ¯Ø± ÙˆØ¬Ø¨Ø§Ù„ Ø¬Ø±Ø¬Ø±Ø© Ø¹Ù„Ù‰ Ø§Ù„Ø¸Ù‡Ø±. Ù…ØªÙˆÙØ± Ù…Ø¹ Ø£Ùˆ Ø¨Ø¯ÙˆÙ† Ø·Ø¨Ø§Ø¹Ø© DTF.",
+    color: "Black-Gold",
+    image: "/brand/hoodie-zipper-black-gold.jpeg",
   },
 ] as const;
 
@@ -48,8 +73,8 @@ async function main() {
     update: { dtfFee: 500 },
     create: {
       id: 1,
-      announcement: "Livraison gratuite à partir de 3 articles commandés",
-      announcementAr: "التوصيل مجاني ابتداءً من 3 قطع",
+      announcement: "Livraison gratuite Ã  partir de 3 articles commandÃ©s",
+      announcementAr: "Ø§Ù„ØªÙˆØµÙŠÙ„ Ù…Ø¬Ø§Ù†ÙŠ Ø§Ø¨ØªØ¯Ø§Ø¡Ù‹ Ù…Ù† 3 Ù‚Ø·Ø¹",
       dtfFee: 500,
     },
   });
@@ -115,11 +140,50 @@ async function main() {
     hoodies.push(product);
   }
 
+  for (const item of ZIPPER_HOODIES) {
+    await prisma.product.upsert({
+      where: { slug: item.slug },
+      update: {
+        name: item.name,
+        nameAr: item.nameAr,
+        description: item.description,
+        descriptionAr: item.descriptionAr,
+        price: 6500,
+        dtfEnabled: true,
+        dtfFee: 500,
+        images: JSON.stringify([item.image]),
+        sizes: JSON.stringify(["S", "M", "L", "XL", "XXL"]),
+        colors: JSON.stringify([item.color]),
+        category: "Hoodies zippés",
+        stock: 100,
+        visible: true,
+        featured: true,
+      },
+      create: {
+        slug: item.slug,
+        name: item.name,
+        nameAr: item.nameAr,
+        description: item.description,
+        descriptionAr: item.descriptionAr,
+        category: "Hoodies zippés",
+        price: 6500,
+        dtfEnabled: true,
+        dtfFee: 500,
+        images: JSON.stringify([item.image]),
+        sizes: JSON.stringify(["S", "M", "L", "XL", "XXL"]),
+        colors: JSON.stringify([item.color]),
+        stock: 100,
+        visible: true,
+        featured: true,
+      },
+    });
+  }
+
   await prisma.collection.upsert({
     where: { slug: "djurdjura-01" },
     update: {
       title: "DJURDJURA 01",
-      titleAr: "جرجرة 01",
+      titleAr: "Ø¬Ø±Ø¬Ø±Ø© 01",
       images: JSON.stringify([
         "/brand/hero-bg.jpg",
         "/brand/hoodie-black-green-yellow.jpg",
@@ -132,11 +196,11 @@ async function main() {
     create: {
       slug: "djurdjura-01",
       title: "DJURDJURA 01",
-      titleAr: "جرجرة 01",
+      titleAr: "Ø¬Ø±Ø¬Ø±Ø© 01",
       description:
-        "La première drop TILLASWEAR. Née dans les montagnes du Djurdjura, portée par les symboles amazighs et une allure contemporaine. Des racines qui ne s'effacent jamais.",
+        "La premiÃ¨re drop TILLASWEAR. NÃ©e dans les montagnes du Djurdjura, portÃ©e par les symboles amazighs et une allure contemporaine. Des racines qui ne s'effacent jamais.",
       descriptionAr:
-        "أول إصدار من تيلاس وير. وُلد في جبال جرجرة، تحمله الرموز الأمازيغية بروح معاصرة. جذور لا تتلاشى أبدًا.",
+        "Ø£ÙˆÙ„ Ø¥ØµØ¯Ø§Ø± Ù…Ù† ØªÙŠÙ„Ø§Ø³ ÙˆÙŠØ±. ÙˆÙÙ„Ø¯ ÙÙŠ Ø¬Ø¨Ø§Ù„ Ø¬Ø±Ø¬Ø±Ø©ØŒ ØªØ­Ù…Ù„Ù‡ Ø§Ù„Ø±Ù…ÙˆØ² Ø§Ù„Ø£Ù…Ø§Ø²ÙŠØºÙŠØ© Ø¨Ø±ÙˆØ­ Ù…Ø¹Ø§ØµØ±Ø©. Ø¬Ø°ÙˆØ± Ù„Ø§ ØªØªÙ„Ø§Ø´Ù‰ Ø£Ø¨Ø¯Ù‹Ø§.",
       images: JSON.stringify([
         "/brand/hero-bg.jpg",
         "/brand/hoodie-black-green-yellow.jpg",
@@ -169,13 +233,13 @@ async function main() {
     });
   }
 
-  console.log("✓ Base TILLASWEAR initialisée.");
-  console.log("✓ Drop DJURDJURA 01 : 2 hoodies (Black-Green-Yellow, Black-Gold) à 6 500 DA.");
-  console.log("✓ Supplement DTF (modifiable dans /admin/parametres) : 500 DA.");
-  console.log(`✓ ${wilayas.length} wilayas (dont 11 nouvelles avec parentWilayaCode).`);
-  console.log(`✓ Admin : ${email}`);
+  console.log("âœ“ Base TILLASWEAR initialisÃ©e.");
+  console.log("âœ“ Drop DJURDJURA 01 : 2 hoodies + 2 hoodies zippés (Black-Green-Yellow, Black-Gold) Ã  6 500 DA.");
+  console.log("âœ“ Supplement DTF (modifiable dans /admin/parametres) : 500 DA.");
+  console.log(`âœ“ ${wilayas.length} wilayas (dont 11 nouvelles avec parentWilayaCode).`);
+  console.log(`âœ“ Admin : ${email}`);
   console.log("  Connectez-vous sur /admin/login");
-  console.log("  Pensez à changer ADMIN_PASSWORD en production.");
+  console.log("  Pensez Ã  changer ADMIN_PASSWORD en production.");
 }
 
 main()
@@ -186,3 +250,4 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
+

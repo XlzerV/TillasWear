@@ -33,6 +33,8 @@ export const CATEGORY_LABELS_AR: Record<string, string> = {
   "T-shirts": "تي شيرتات",
   Tshirts: "تي شيرتات",
   Hoodies: "هوديز",
+  "Hoodies zippés": "هوديز بسحاب",
+  "Zipper Hoodies": "هوديز بسحاب",
   Sweats: "سويت شيرت",
   Pantalons: "بناطيل",
   Shorts: "شورت",
@@ -49,6 +51,7 @@ export function categoryLabel(category: string, locale: string) {
 export const STANDARD_CATEGORIES = [
   "T-shirts",
   "Hoodies",
+  "Hoodies zippés",
   "Sweats",
   "Pantalons",
   "Shorts",

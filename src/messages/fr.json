@@ -144,7 +144,8 @@
     "dtfWith": "Hoodie avec DTF",
     "dtfWithout": "Hoodie sans DTF",
     "dtfSupplement": "DTF (+{price})",
-    "dtfIncluded": "Inclus"
+    "dtfIncluded": "Inclus",
+    "dtfFree": "DTF gratuit"
   },
   "cart": {
     "title": "PANIER",

@@ -144,7 +144,8 @@
     "dtfWith": "هودي بطباعة DTF",
     "dtfWithout": "هودي بدون طباعة DTF",
     "dtfSupplement": "طباعة DTF (+{price})",
-    "dtfIncluded": "مشمول"
+    "dtfIncluded": "مشمول",
+    "dtfFree": "DTF مجاني"
   },
   "cart": {
     "title": "السلة",

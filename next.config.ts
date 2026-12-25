@@ -8,7 +8,10 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
     qualities: [75, 85],
-    remotePatterns: [{ protocol: "https", hostname: "tillaswearstore.vercel.app" }],
+    remotePatterns: [
+      { protocol: "https", hostname: "tillaswearstore.vercel.app" },
+      { protocol: "https", hostname: "**.public.blob.vercel-storage.com" },
+    ],
   },
   poweredByHeader: false,
   compress: true,
@@ -28,6 +31,7 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     optimizePackageImports: ["lucide-react"],
+    serverActions: { bodySizeLimit: "10mb" },
   },
   webpack: (config) => {
     // This project builds on a disk-constrained machine where the large

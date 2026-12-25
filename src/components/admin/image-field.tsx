@@ -136,8 +136,8 @@ export function ImageField({
           placeholder={"https://exemple.com/image-1.jpg\n/uploads/image-2.jpg"}
         />
         <p className="mt-1 text-[10px] text-muted">
-          Une URL par ligne. Utile sur Vercel où l&apos;upload local n&apos;est pas
-          conservé. {max} images maximum au total.
+          Une URL par ligne. Alternative à l&apos;upload Vercel Blob. {max} images
+          maximum au total.
         </p>
       </div>
     </div>

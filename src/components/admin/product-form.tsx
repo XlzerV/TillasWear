@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { saveProduct } from "@/app/(admin)/admin/(dashboard)/actions";
 import { STANDARD_CATEGORIES } from "@/lib/localize";
 import { Field, FormAlert, FormSection, SubmitButton, ToggleRow } from "./form-ui";
@@ -37,9 +37,20 @@ export function ProductForm({
 }) {
   const [state, formAction, pending] = useActionState(saveProduct, {});
   const [dtfEnabled, setDtfEnabled] = useState(product?.dtfEnabled ?? false);
+  const [category, setCategory] = useState(product?.category ?? STANDARD_CATEGORIES[0]);
+  const [categoryOpen, setCategoryOpen] = useState(false);
+  const categoryRef = useRef<HTMLDivElement>(null);
   const customSizes = (product?.sizesList ?? []).filter(
     (size) => !STANDARD_SIZES.includes(size),
   );
+
+  useEffect(() => {
+    function onPointerDown(event: MouseEvent) {
+      if (!categoryRef.current?.contains(event.target as Node)) setCategoryOpen(false);
+    }
+    document.addEventListener("mousedown", onPointerDown);
+    return () => document.removeEventListener("mousedown", onPointerDown);
+  }, []);
 
   return (
     <form action={formAction} className="space-y-5">
@@ -190,19 +201,51 @@ export function ProductForm({
               htmlFor="category"
               hint="Choisissez une catégorie existante ou saisissez-en une nouvelle."
             >
-              <input
-                id="category"
-                name="category"
-                required
-                list="product-categories"
-                defaultValue={product?.category ?? STANDARD_CATEGORIES[0]}
-                className="admin-input"
-              />
-              <datalist id="product-categories">
-                {STANDARD_CATEGORIES.map((category) => (
-                  <option key={category} value={category} />
-                ))}
-              </datalist>
+              <div ref={categoryRef} className="relative">
+                <input
+                  id="category"
+                  name="category"
+                  required
+                  value={category}
+                  onChange={(e) => {
+                    setCategory(e.target.value);
+                    setCategoryOpen(true);
+                  }}
+                  onFocus={() => setCategoryOpen(true)}
+                  className="admin-input"
+                  autoComplete="off"
+                  role="combobox"
+                  aria-expanded={categoryOpen}
+                  aria-controls="product-categories-list"
+                  aria-autocomplete="list"
+                />
+                {categoryOpen && (
+                  <div
+                    id="product-categories-list"
+                    role="listbox"
+                    className="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-lg border border-line bg-white shadow-lg"
+                  >
+                    {STANDARD_CATEGORIES.map((option) => (
+                      <button
+                        key={option}
+                        type="button"
+                        role="option"
+                        aria-selected={category === option}
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          setCategory(option);
+                          setCategoryOpen(false);
+                        }}
+                        className={`block w-full px-3 py-2 text-start text-[13px] transition-colors hover:bg-ink/5 ${
+                          category === option ? "bg-ink/[0.04] font-medium text-ink" : "text-ink/80"
+                        }`}
+                      >
+                        {option}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             </Field>
           </FormSection>
 

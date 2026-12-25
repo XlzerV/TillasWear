@@ -232,14 +232,14 @@ export default async function AdminOrderDetailPage({ params, searchParams }: Pro
                 href={whatsappUrl(order.phone, whatsappMessage)}
                 target="_blank"
                 rel="noreferrer"
-                className="btn btn-outline !min-h-11 text-[10px]"
+                className="btn btn-outline !min-h-11 !text-[11px] !border-emerald-700/60 !text-emerald-900 hover:!bg-emerald-700 hover:!border-emerald-700 hover:!text-white"
               >
                 <MessageCircle className="size-4" />
                 Contacter sur WhatsApp
               </a>
               <a
                 href={`tel:${order.phone}`}
-                className="btn btn-ghost !min-h-11 text-[10px]"
+                className="btn btn-ghost !min-h-11 !text-[11px]"
               >
                 <Phone className="size-4" />
                 Appeler le client

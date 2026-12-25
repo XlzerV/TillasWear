@@ -220,10 +220,15 @@ datasource db {
 
 ### Images uploadées
 
-L'upload admin écrit dans `public/uploads`. **Sur Vercel, le système de fichiers est éphémère** : les fichiers uploadés ne persistent pas entre les déploiements. Deux options :
+En local, l'upload admin écrit dans `public/uploads`. **Sur Vercel, le système de fichiers est éphémère** : `collectImages()` utilise donc automatiquement **Vercel Blob** dès que `BLOB_READ_WRITE_TOKEN` est défini.
 
-- utiliser des **URLs externes** (champ prévu dans le formulaire produit/collection) ;
-- brancher un stockage objet (Vercel Blob, S3, Cloudinary) dans `collectImages()` (`app/(admin)/admin/(dashboard)/actions.ts`) en utilisant `BLOB_READ_WRITE_TOKEN`.
+Pour activer l'upload en production :
+
+1. Vercel → **Storage → Create Database/Store → Blob → Create Store** (ou `vercel blob`).
+2. Vercel ajoute automatiquement `BLOB_READ_WRITE_TOKEN` au projet ; vérifiez-le dans **Settings → Environment Variables** (Production + Preview).
+3. Redéployez. Les images uploadées sont alors persistées et servies via `*.public.blob.vercel-storage.com` (domaine autorisé dans `next.config.ts`).
+
+Sans ce token, l'admin affiche une erreur explicite et vous pouvez toujours coller des **URLs d'images externes** dans le champ prévu du formulaire produit/collection.
 
 ### Rate limiting
 
